@@ -1,0 +1,96 @@
+>>> POST /api/devices
+{"sourceId":"bind-1","deviceType":"Light"}
+<<< 201 application/json; charset=utf-8 location=/api/devices/bind-1
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":true,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> POST /api/devices
+<<< 400  location=
+
+>>> POST /api/devices
+{"deviceType":
+<<< 400  location=
+
+>>> POST /api/devices as text/plain
+{"deviceType":"Light"}
+<<< 415  location=
+
+>>> POST /api/devices
+{}
+<<< unhandled NullReferenceException
+>>> POST /api/devices
+[1]
+<<< 400  location=
+
+>>> POST /api/devices
+{"deviceType":"Light","online":"yes"}
+<<< 400  location=
+
+>>> PUT /api/devices/bind-1
+<<< 400  location=
+
+>>> PUT /api/devices/bind-1
+{"deviceType":"Light","tags":"x"}
+<<< 400  location=
+
+>>> PATCH /api/devices/bind-1/state
+<<< 400  location=
+
+>>> PATCH /api/devices/bind-1/state
+{
+<<< 400  location=
+
+>>> PATCH /api/devices/bind-1/state
+{}
+<<< 200 application/json; charset=utf-8 location=
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":true,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> PATCH /api/devices/bind-1/availability
+{}
+<<< 200 application/json; charset=utf-8 location=
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":false,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> PATCH /api/devices/bind-1/availability
+{"online":"yes"}
+<<< 400  location=
+
+>>> PATCH /api/devices/bind-1/availability as text/plain
+{"online":true}
+<<< 415  location=
+
+>>> POST /api/devices/bind-1/commands
+<<< 400  location=
+
+>>> POST /api/devices/bind-1/commands
+{}
+<<< 202 application/json; charset=utf-8 location=/api/devices/bind-1
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":false,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[{"commandName":null,"payloadJson":null,"clientId":null,"receivedAtUtc":"<now>"}]}
+>>> POST /api/devices/bind-1/commands
+{"commandName":1}
+<<< 400  location=
+
+>>> POST /api/devices/bind-1/actions
+{}
+<<< 400 application/json; charset=utf-8 location=
+"Action must be a non-empty string."
+>>> POST /api/devices/bind-1/actions
+{"action":["x"]}
+<<< 400  location=
+
+>>> POST /api/scenarios/import
+{"devices":"x"}
+<<< 400  location=
+
+>>> POST /api/scenarios/import
+{}
+<<< unhandled NullReferenceException
+>>> GET /api/nope
+<<< 404  location=
+
+>>> POST /api/devices/bind-1/unknown
+{}
+<<< 404  location=
+
+>>> PUT /api/devices
+{}
+<<< 405  location=
+
+>>> GET /api/devices
+<<< 200 application/json; charset=utf-8 location=
+[]

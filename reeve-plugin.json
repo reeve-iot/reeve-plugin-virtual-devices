@@ -1,0 +1,73 @@
+{
+  "pluginTypeId": "virtual-devices",
+  "displayName": "Virtual Devices",
+  "description": "Try Reeve dashboards, scenes and automations with simulated smart devices, no hardware needed. For testing and demos only.",
+  "version": "1.0.0",
+  "dllAssetName": "Reeve.Plugins.VirtualDevices.dll",
+  "sha256": "REPLACED_BY_CI",
+  "capabilities": [ "input" ],
+  "minBackendVersion": "1.0.0",
+  "permissions": [
+    { "code": "workloads.deploy", "required": true },
+    { "code": "workloads.command", "required": true }
+  ],
+  "deployment": {
+    "schemaVersion": 1,
+    "workloads": [
+      {
+        "id": "simulator",
+        "displayName": "Virtual Devices Simulator",
+        "kind": "service",
+        "image": {
+          "ref": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app",
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "platforms": ["linux/amd64"]
+        },
+        "health": {
+          "mode": "adapter-session",
+          "heartbeatSeconds": 30
+        },
+        "extensions": { "reeve": { "protocol": { "version": "1", "minSupported": "1" } } },
+        "privileges": { "fsGroup": 1654 },
+        "network": {
+          "ports": [
+            {
+              "name": "http",
+              "port": 5179,
+              "protocol": "tcp"
+            }
+          ]
+        },
+        "volumes": [
+          {
+            "id": "data",
+            "mountPath": "/data",
+            "size": "1Gi",
+            "criticality": "recoverable",
+            "accessMode": "rwo",
+            "description": "JSON snapshot of the simulator's device store, restored on start. If it is lost, the simulator starts empty, or with the demo devices when Seed On Start is on."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seedOnStart",
+            "type": "boolean",
+            "displayName": "Seed On Start",
+            "description": "When true, the simulator seeds its store with the demo devices on startup, so the backend discovers them. Devices already in the store are kept.",
+            "required": false,
+            "default": false
+          }
+        ],
+        "env": [
+          { "name": "REEVE_GATEWAY_URL", "from": "bootstrap:gatewayUrl" },
+          { "name": "REEVE_WORKLOAD_TOKEN", "from": "bootstrap:workloadToken" },
+          { "name": "REEVE_SPEC_HASH", "from": "bootstrap:specHash" },
+          { "name": "REEVE_INSTANCE_ID", "from": "bootstrap:instanceId" },
+          { "name": "Urls", "from": "literal:http://+:5179" },
+          { "name": "VIRTUAL_DEVICES_SEED_ON_START", "from": "parameter:seedOnStart" },
+          { "name": "VIRTUAL_DEVICES_DATA_PATH", "from": "literal:/data/devices.json" }
+        ]
+      }
+    ]
+  }
+}

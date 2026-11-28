@@ -1,0 +1,98 @@
+>>> POST /api/devices
+{"sourceId":"bind-1","deviceType":"Light"}
+<<< 201 application/json; charset=utf-8 location=/api/devices/bind-1
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":true,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> POST /api/devices
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Implicit body inferred for parameter "request" but no body was provided. Did you mean to use a Service instead?
+>>> POST /api/devices
+{"deviceType":
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "VirtualDeviceUpsertRequest request" from the request body as JSON.
+>>> POST /api/devices as text/plain
+{"deviceType":"Light"}
+<<< 415  location=
+
+>>> POST /api/devices
+{}
+<<< 500 text/plain; charset=utf-8 location=
+System.NullReferenceException: Object reference not set to an instance of an object.
+>>> POST /api/devices
+[1]
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "VirtualDeviceUpsertRequest request" from the request body as JSON.
+>>> POST /api/devices
+{"deviceType":"Light","online":"yes"}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "VirtualDeviceUpsertRequest request" from the request body as JSON.
+>>> PUT /api/devices/bind-1
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Implicit body inferred for parameter "request" but no body was provided. Did you mean to use a Service instead?
+>>> PUT /api/devices/bind-1
+{"deviceType":"Light","tags":"x"}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "VirtualDeviceUpsertRequest request" from the request body as JSON.
+>>> PATCH /api/devices/bind-1/state
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Implicit body inferred for parameter "body" but no body was provided. Did you mean to use a Service instead?
+>>> PATCH /api/devices/bind-1/state
+{
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "JsonElement body" from the request body as JSON.
+>>> PATCH /api/devices/bind-1/state
+{}
+<<< 200 application/json; charset=utf-8 location=
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":true,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> PATCH /api/devices/bind-1/availability
+{}
+<<< 200 application/json; charset=utf-8 location=
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":false,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[]}
+>>> PATCH /api/devices/bind-1/availability
+{"online":"yes"}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "AvailabilityRequest request" from the request body as JSON.
+>>> PATCH /api/devices/bind-1/availability as text/plain
+{"online":true}
+<<< 415  location=
+
+>>> POST /api/devices/bind-1/commands
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Implicit body inferred for parameter "request" but no body was provided. Did you mean to use a Service instead?
+>>> POST /api/devices/bind-1/commands
+{}
+<<< 202 application/json; charset=utf-8 location=/api/devices/bind-1
+{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":false,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[{"commandName":null,"payloadJson":null,"clientId":null,"receivedAtUtc":"<now>"}]}
+>>> POST /api/devices/bind-1/commands
+{"commandName":1}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "VirtualDeviceCommandRequest request" from the request body as JSON.
+>>> POST /api/devices/bind-1/actions
+{}
+<<< 400 application/json; charset=utf-8 location=
+"Action must be a non-empty string."
+>>> POST /api/devices/bind-1/actions
+{"action":["x"]}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "ActionRequest request" from the request body as JSON.
+>>> POST /api/scenarios/import
+{"devices":"x"}
+<<< 400 text/plain; charset=utf-8 location=
+Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "ScenarioRequest scenario" from the request body as JSON.
+>>> POST /api/scenarios/import
+{}
+<<< 500 text/plain; charset=utf-8 location=
+System.NullReferenceException: Object reference not set to an instance of an object.
+>>> GET /api/nope
+<<< 404  location=
+
+>>> POST /api/devices/bind-1/unknown
+{}
+<<< 404  location=
+
+>>> PUT /api/devices
+{}
+<<< 405  location=
+
+>>> GET /api/devices
+<<< 200 application/json; charset=utf-8 location=
+[]

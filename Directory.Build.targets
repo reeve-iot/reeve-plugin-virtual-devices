@@ -1,0 +1,9 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)tools/third-party-notices/ThirdPartyNotices.targets"
+          Condition="'$(ReeveThirdPartyNotices)' != ''" />
+
+  <PropertyGroup>
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+
+</Project>

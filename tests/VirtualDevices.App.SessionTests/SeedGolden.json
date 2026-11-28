@@ -1,0 +1,467 @@
+[
+  {
+    "SourceId": "living-room-ceiling-light",
+    "DeviceType": "Light",
+    "FriendlyName": "Living Room Ceiling Light",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [],
+    "State": "{\u0022on\u0022:true,\u0022brightness\u0022:80,\u0022color_temp\u0022:250,\u0022color_r\u0022:255,\u0022color_g\u0022:214,\u0022color_b\u0022:170,\u0022effect\u0022:\u0022none\u0022,\u0022color_mode\u0022:\u0022color_temp\u0022}",
+    "Features": "{\u0022transition\u0022:{\u0022enabled\u0022:true}}"
+  },
+  {
+    "SourceId": "living-room-floor-lamp",
+    "DeviceType": "Light",
+    "FriendlyName": "Floor Lamp",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false,\u0022brightness\u0022:30}",
+    "Features": null
+  },
+  {
+    "SourceId": "living-room-tv-plug",
+    "DeviceType": "Outlet",
+    "FriendlyName": "TV Smart Plug",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022state\u0022:\u0022ON\u0022,\u0022power\u0022:87.3,\u0022voltage\u0022:231.2,\u0022current\u0022:0.38,\u0022energy\u0022:12.45}",
+    "Features": null
+  },
+  {
+    "SourceId": "living-room-blinds",
+    "DeviceType": "Cover",
+    "FriendlyName": "Living Room Venetian Blinds",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [],
+    "State": "{\u0022position\u0022:75,\u0022state\u0022:\u0022STOP\u0022,\u0022moving\u0022:false,\u0022tilt\u0022:30,\u0022battery_low\u0022:false,\u0022device_class\u0022:\u0022blind\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "living-room-motion-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Living Room Motion Sensor",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022motion\u0022:false,\u0022illuminance\u0022:12,\u0022battery\u0022:78,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "living-room-ac",
+    "DeviceType": "Climate",
+    "FriendlyName": "Living Room Air Conditioner",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022local_temperature\u0022:24.6,\u0022target_temperature\u0022:23,\u0022mode\u0022:\u0022cool\u0022,\u0022running_state\u0022:\u0022cool\u0022,\u0022current_humidity\u0022:48,\u0022target_humidity\u0022:50,\u0022fan_mode\u0022:\u0022auto\u0022,\u0022swing_mode\u0022:\u0022off\u0022,\u0022swing_horizontal_mode\u0022:\u0022off\u0022,\u0022occupied_heating_setpoint\u0022:21,\u0022occupied_cooling_setpoint\u0022:24}",
+    "Features": "{\u0022mode\u0022:{\u0022values\u0022:[\u0022off\u0022,\u0022heat\u0022,\u0022cool\u0022,\u0022auto\u0022,\u0022dry\u0022,\u0022fan_only\u0022]}}"
+  },
+  {
+    "SourceId": "living-room-tv",
+    "DeviceType": "MediaPlayer",
+    "FriendlyName": "Living Room TV",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [],
+    "State": "{\u0022media_state\u0022:\u0022playing\u0022,\u0022volume\u0022:35,\u0022muted\u0022:false,\u0022source\u0022:\u0022Spotify\u0022,\u0022sound_mode\u0022:\u0022Movie\u0022,\u0022media_title\u0022:\u0022Random Access Memories\u0022,\u0022media_artist\u0022:\u0022Daft Punk\u0022}",
+    "Features": "{\u0022command\u0022:{\u0022enabled\u0022:true}}"
+  },
+  {
+    "SourceId": "living-room-vacuum",
+    "DeviceType": "Vacuum",
+    "FriendlyName": "Robot Vacuum",
+    "Online": true,
+    "Room": "Living Room",
+    "Tags": [],
+    "State": "{\u0022activity\u0022:\u0022docked\u0022,\u0022fan_speed\u0022:\u0022standard\u0022,\u0022battery\u0022:100}",
+    "Features": "{\u0022command\u0022:{\u0022enabled\u0022:true}}"
+  },
+  {
+    "SourceId": "kitchen-ceiling-spots",
+    "DeviceType": "Switch",
+    "FriendlyName": "Kitchen Ceiling Spots",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [],
+    "State": "{\u0022state\u0022:\u0022ON\u0022,\u0022backlight\u0022:\u0022ON\u0022,\u0022power_on_behavior\u0022:\u0022previous\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "kitchen-coffee-outlet",
+    "DeviceType": "Outlet",
+    "FriendlyName": "Coffee Machine Plug",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022state\u0022:\u0022ON\u0022,\u0022power\u0022:3.4,\u0022voltage\u0022:230,\u0022current\u0022:0.015,\u0022energy\u0022:4.2}",
+    "Features": null
+  },
+  {
+    "SourceId": "kitchen-leak-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Under-Sink Leak Sensor",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [],
+    "State": "{\u0022leak\u0022:false,\u0022battery\u0022:88,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "kitchen-smoke-co-alarm",
+    "DeviceType": "SmokeCoDetector",
+    "FriendlyName": "Kitchen Smoke \u0026 CO Alarm",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [],
+    "State": "{\u0022smoke\u0022:false,\u0022carbon_monoxide\u0022:false,\u0022co_ppm\u0022:2,\u0022test_mode\u0022:false,\u0022battery\u0022:84,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "kitchen-gas-detector",
+    "DeviceType": "GasDetector",
+    "FriendlyName": "Kitchen Gas Leak Detector",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [],
+    "State": "{\u0022gas\u0022:false,\u0022gas_concentration\u0022:0,\u0022test_mode\u0022:false,\u0022sensitivity\u0022:\u0022high\u0022,\u0022alarm_state\u0022:\u0022normal\u0022,\u0022muted\u0022:false,\u0022fault\u0022:false,\u0022end_of_life\u0022:false,\u0022battery\u0022:100}",
+    "Features": null
+  },
+  {
+    "SourceId": "kitchen-multi-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Kitchen Multi-Sensor",
+    "Online": true,
+    "Room": "Kitchen",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022temperature\u0022:24.8,\u0022humidity\u0022:52,\u0022gas\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-bedside-lamp",
+    "DeviceType": "Light",
+    "FriendlyName": "Bedside Lamp",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false,\u0022brightness\u0022:30,\u0022color_temp\u0022:300}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-trv",
+    "DeviceType": "Climate",
+    "FriendlyName": "Bedroom Radiator Valve",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022local_temperature\u0022:20.5,\u0022target_temperature\u0022:21,\u0022mode\u0022:\u0022heat\u0022,\u0022running_state\u0022:\u0022heat\u0022,\u0022preset\u0022:\u0022comfort\u0022,\u0022position\u0022:64,\u0022battery_low\u0022:false,\u0022child_lock\u0022:\u0022UNLOCK\u0022,\u0022window_detection\u0022:\u0022OFF\u0022,\u0022away_mode\u0022:\u0022OFF\u0022,\u0022auto_lock\u0022:\u0022OFF\u0022,\u0022eco_temperature\u0022:17,\u0022comfort_temperature\u0022:21,\u0022away_preset_temperature\u0022:15,\u0022boost_time\u0022:15,\u0022away_preset_days\u0022:7,\u0022week\u0022:\u0022weekdays_weekend\u0022,\u0022local_temperature_calibration\u0022:-0.5,\u0022workdays_schedule\u0022:\u002206:00/21 08:30/17 17:00/21 22:30/17\u0022,\u0022holidays_schedule\u0022:\u002208:00/21 23:00/17\u0022}",
+    "Features": "{\u0022mode\u0022:{\u0022values\u0022:[\u0022off\u0022,\u0022heat\u0022,\u0022auto\u0022]}}"
+  },
+  {
+    "SourceId": "bedroom-curtains",
+    "DeviceType": "Cover",
+    "FriendlyName": "Bedroom Curtains",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [],
+    "State": "{\u0022position\u0022:100,\u0022state\u0022:\u0022OPEN\u0022,\u0022moving\u0022:false,\u0022device_class\u0022:\u0022curtain\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-climate-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Bedroom Climate Sensor",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022temperature\u0022:20.5,\u0022humidity\u0022:50,\u0022pressure\u0022:1013.2,\u0022battery\u0022:93,\u0022battery_low\u0022:false,\u0022link_quality\u0022:142}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-presence-radar",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Bedroom Presence Radar",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [],
+    "State": "{\u0022presence\u0022:true,\u0022occupancy\u0022:true,\u0022illuminance\u0022:3}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-ceiling-fan",
+    "DeviceType": "Fan",
+    "FriendlyName": "Bedroom Ceiling Fan",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [],
+    "State": "{\u0022on\u0022:true,\u0022fan_mode\u0022:\u0022low\u0022,\u0022percentage\u0022:25,\u0022direction\u0022:\u0022forward\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "bedroom-humidifier",
+    "DeviceType": "Humidifier",
+    "FriendlyName": "Bedroom Humidifier",
+    "Online": true,
+    "Room": "Bedroom",
+    "Tags": [],
+    "State": "{\u0022on\u0022:true,\u0022current_humidity\u0022:38,\u0022target_humidity\u0022:45,\u0022mode\u0022:\u0022auto\u0022,\u0022device_class\u0022:\u0022humidifier\u0022}",
+    "Features": "{\u0022mode\u0022:{\u0022values\u0022:[\u0022auto\u0022,\u0022sleep\u0022,\u0022baby\u0022,\u0022turbo\u0022]}}"
+  },
+  {
+    "SourceId": "bathroom-climate-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Bathroom Climate Sensor",
+    "Online": true,
+    "Room": "Bathroom",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022temperature\u0022:22.5,\u0022humidity\u0022:68,\u0022battery\u0022:80,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "bathroom-leak-sensor",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Bathroom Leak Sensor",
+    "Online": true,
+    "Room": "Bathroom",
+    "Tags": [],
+    "State": "{\u0022leak\u0022:false,\u0022battery\u0022:90,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "bathroom-towel-rail",
+    "DeviceType": "Switch",
+    "FriendlyName": "Towel Rail",
+    "Online": true,
+    "Room": "Bathroom",
+    "Tags": [],
+    "State": "{\u0022state\u0022:\u0022OFF\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "bathroom-water-heater",
+    "DeviceType": "WaterHeater",
+    "FriendlyName": "Bathroom Water Heater",
+    "Online": true,
+    "Room": "Bathroom",
+    "Tags": [],
+    "State": "{\u0022state\u0022:\u0022ON\u0022,\u0022current_temperature\u0022:52.5,\u0022target_temperature\u0022:55,\u0022mode\u0022:\u0022eco\u0022,\u0022away_mode\u0022:\u0022OFF\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "bathroom-dehumidifier",
+    "DeviceType": "Humidifier",
+    "FriendlyName": "Bathroom Dehumidifier",
+    "Online": true,
+    "Room": "Bathroom",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false,\u0022current_humidity\u0022:68,\u0022target_humidity\u0022:60,\u0022device_class\u0022:\u0022dehumidifier\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "hallway-smoke-detector",
+    "DeviceType": "SmokeDetector",
+    "FriendlyName": "Hallway Smoke Detector",
+    "Online": true,
+    "Room": "Hallway",
+    "Tags": [],
+    "State": "{\u0022smoke\u0022:false,\u0022test_mode\u0022:false,\u0022battery\u0022:96,\u0022battery_low\u0022:false,\u0022end_of_life\u0022:false,\u0022fault\u0022:false,\u0022muted\u0022:false,\u0022sensitivity\u0022:\u0022standard\u0022,\u0022alarm_state\u0022:\u0022normal\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "front-door-lock",
+    "DeviceType": "Lock",
+    "FriendlyName": "Front Door Lock",
+    "Online": true,
+    "Room": "Hallway",
+    "Tags": [],
+    "State": "{\u0022lock_state\u0022:\u0022LOCKED\u0022,\u0022battery\u0022:91,\u0022battery_low\u0022:false,\u0022door_state\u0022:\u0022closed\u0022,\u0022changed_by\u0022:\u0022Keypad \\u00B7 Anna\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "front-door-contact",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Front Door Contact",
+    "Online": true,
+    "Room": "Hallway",
+    "Tags": [],
+    "State": "{\u0022contact_open\u0022:false,\u0022vibration\u0022:false,\u0022tamper\u0022:false,\u0022battery\u0022:100,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "hallway-scene-controller",
+    "DeviceType": "SceneController",
+    "FriendlyName": "Hallway 4-Button Remote",
+    "Online": true,
+    "Room": "Hallway",
+    "Tags": [],
+    "State": "{}",
+    "Features": "{\u0022actions\u0022:{\u0022values\u0022:[\u00221_single\u0022,\u00221_double\u0022,\u00221_hold\u0022,\u00222_single\u0022,\u00222_double\u0022,\u00222_hold\u0022,\u00223_single\u0022,\u00223_double\u0022,\u00223_hold\u0022,\u00224_single\u0022,\u00224_double\u0022,\u00224_hold\u0022]}}"
+  },
+  {
+    "SourceId": "hallway-alarm-panel",
+    "DeviceType": "AlarmControlPanel",
+    "FriendlyName": "Hallway Alarm Panel",
+    "Online": true,
+    "Room": "Hallway",
+    "Tags": [],
+    "State": "{\u0022alarm_state\u0022:\u0022disarmed\u0022,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "office-wall-switch",
+    "DeviceType": "Switch",
+    "FriendlyName": "Office Wall Switch",
+    "Online": true,
+    "Room": "Office",
+    "Tags": [],
+    "State": "{\u0022state\u0022:\u0022ON\u0022,\u0022state_l2\u0022:\u0022OFF\u0022}",
+    "Features": "{\u0022channels\u0022:{\u0022labels\u0022:[\u0022Desk\u0022,\u0022Shelf\u0022]}}"
+  },
+  {
+    "SourceId": "office-air-quality",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Office Air Quality Station",
+    "Online": true,
+    "Room": "Office",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022co2\u0022:642,\u0022voc\u0022:118,\u0022pm1\u0022:4.2,\u0022pm25\u0022:7.8,\u0022pm10\u0022:11.5,\u0022formaldehyde\u0022:8.1,\u0022aqi\u0022:23,\u0022noise\u0022:34.5,\u0022temperature\u0022:23.1,\u0022humidity\u0022:38}",
+    "Features": null
+  },
+  {
+    "SourceId": "office-slat-blind",
+    "DeviceType": "Cover",
+    "FriendlyName": "Office Slat Blind",
+    "Online": true,
+    "Room": "Office",
+    "Tags": [],
+    "State": "{\u0022position\u0022:100,\u0022state\u0022:\u0022OPEN\u0022,\u0022moving\u0022:false,\u0022tilt_angle\u0022:45,\u0022device_class\u0022:\u0022shade\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "office-desk-fan",
+    "DeviceType": "Fan",
+    "FriendlyName": "Office Desk Fan",
+    "Online": true,
+    "Room": "Office",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false,\u0022fan_mode\u0022:\u0022medium\u0022,\u0022oscillating\u0022:true,\u0022preset_mode\u0022:\u0022normal\u0022,\u0022battery_low\u0022:false}",
+    "Features": "{\u0022preset_mode\u0022:{\u0022values\u0022:[\u0022normal\u0022,\u0022breeze\u0022,\u0022sleep\u0022]}}"
+  },
+  {
+    "SourceId": "office-speaker",
+    "DeviceType": "MediaPlayer",
+    "FriendlyName": "Office Speaker",
+    "Online": true,
+    "Room": "Office",
+    "Tags": [],
+    "State": "{\u0022media_state\u0022:\u0022idle\u0022,\u0022volume\u0022:20,\u0022muted\u0022:false}",
+    "Features": "{\u0022command\u0022:{\u0022enabled\u0022:true}}"
+  },
+  {
+    "SourceId": "garage-door",
+    "DeviceType": "Cover",
+    "FriendlyName": "Garage Door",
+    "Online": true,
+    "Room": "Garage",
+    "Tags": [],
+    "State": "{\u0022position\u0022:0,\u0022state\u0022:\u0022STOP\u0022,\u0022moving\u0022:false,\u0022device_class\u0022:\u0022garage\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "garden-outdoor-light",
+    "DeviceType": "Light",
+    "FriendlyName": "Garden Outdoor Light",
+    "Online": true,
+    "Room": "Garden",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "garden-soil-probe",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Greenhouse Soil Probe",
+    "Online": true,
+    "Room": "Garden",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022soil_moisture\u0022:31,\u0022temperature\u0022:18.4,\u0022battery\u0022:64,\u0022battery_low\u0022:false}",
+    "Features": null
+  },
+  {
+    "SourceId": "garden-weather-station",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Garden Weather Station",
+    "Online": true,
+    "Room": "Garden",
+    "Tags": [
+      "drift"
+    ],
+    "State": "{\u0022temperature\u0022:16.2,\u0022humidity\u0022:62,\u0022pressure\u0022:1009.8,\u0022illuminance\u0022:54000,\u0022uv_index\u0022:5.2}",
+    "Features": null
+  },
+  {
+    "SourceId": "garden-irrigation-valve",
+    "DeviceType": "Valve",
+    "FriendlyName": "Irrigation Valve",
+    "Online": true,
+    "Room": "Garden",
+    "Tags": [],
+    "State": "{\u0022open\u0022:false,\u0022valve_state\u0022:\u0022stopped\u0022}",
+    "Features": null
+  },
+  {
+    "SourceId": "garden-siren",
+    "DeviceType": "Siren",
+    "FriendlyName": "Garden Alarm Siren",
+    "Online": true,
+    "Room": "Garden",
+    "Tags": [],
+    "State": "{\u0022on\u0022:false,\u0022tone\u0022:\u0022burglar\u0022,\u0022volume\u0022:80,\u0022duration\u0022:180,\u0022strobe\u0022:true}",
+    "Features": null
+  },
+  {
+    "SourceId": "utility-energy-meter",
+    "DeviceType": "Sensor",
+    "FriendlyName": "Mains Energy Meter",
+    "Online": true,
+    "Room": "Utility",
+    "Tags": [
+      "drift",
+      "mains"
+    ],
+    "State": "{\u0022power\u0022:1432,\u0022energy\u0022:284.5,\u0022voltage\u0022:233.1,\u0022current\u0022:6.2}",
+    "Features": null
+  },
+  {
+    "SourceId": "utility-water-main-valve",
+    "DeviceType": "Valve",
+    "FriendlyName": "Water Main Valve",
+    "Online": true,
+    "Room": "Utility",
+    "Tags": [],
+    "State": "{\u0022open\u0022:true,\u0022valve_state\u0022:\u0022stopped\u0022,\u0022position\u0022:100,\u0022battery_low\u0022:false}",
+    "Features": null
+  }
+]

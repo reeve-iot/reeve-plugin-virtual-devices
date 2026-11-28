@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reeve.Plugins.VirtualDevices/Reeve.Plugins.VirtualDevices.csproj" />
+  </Folder>
+  <Folder Name="/adapters/">
+    <Project Path="adapters/VirtualDevices.App/VirtualDevices.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reeve.Plugins.VirtualDevices.Tests/Reeve.Plugins.VirtualDevices.Tests.csproj" />
+    <Project Path="tests/Reeve.Plugins.VirtualDevices.ParityTests/Reeve.Plugins.VirtualDevices.ParityTests.csproj" />
+    <Project Path="tests/VirtualDevices.App.SessionTests/VirtualDevices.App.SessionTests.csproj" />
+  </Folder>
+</Solution>
