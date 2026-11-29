@@ -3,6 +3,8 @@
 A [Reeve](https://github.com/reeve-iot/reeve) plugin that fills a home with simulated smart devices, so you can try
 dashboards, scenes and automations, or run end-to-end tests, without any hardware.
 
+Documentation and the product overview: [reeve-iot.dev](https://reeve-iot.dev).
+
 > Virtual Devices is a test and demo tool. Do not install it on a home you rely on.
 
 It has two parts:
