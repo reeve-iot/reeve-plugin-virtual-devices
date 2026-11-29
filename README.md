@@ -35,7 +35,8 @@ Without a gateway URL the simulator runs on its own and serves only its REST API
 ## Requirements
 
 - Reeve 1.0.0 or later.
-- A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` container.
+- A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` or `linux/arm64`
+  container.
 
 ## Installation
 

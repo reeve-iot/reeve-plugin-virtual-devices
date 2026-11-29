@@ -6,8 +6,8 @@ Virtual Devices is a test and demo tool. Do not install it on a home you rely on
 
 - Reeve 1.0.0 or later. Reeve refuses to install a release whose `minBackendVersion` is above its own version, unless
   the operator has set compatibility enforcement to `Warn`.
-- A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` container and apply
-  `privileges.fsGroup`. Installing the plugin asks the operator to approve that privilege.
+- A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` or `linux/arm64`
+  container and apply `privileges.fsGroup`. Installing the plugin asks the operator to approve that privilege.
 - Access to `ghcr.io`: the backend pulls the plugin artifact and the workload provider pulls the simulator image.
 - To build from source: the .NET 11 SDK, and Docker with BuildKit for the image.
 
@@ -24,8 +24,8 @@ Each release publishes two artefacts under the same version:
   box. The layer leaves out the assemblies Reeve provides to plugins (`Reeve.PluginAbstractions`,
   `ReeveWorkflow.Abstractions`, `Reeve.Contracts`, `Reeve.Adapters.Protocol`,
   `Microsoft.Extensions.Logging.Abstractions`).
-- The simulator image, `ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app:<version>`. The plugin
-  manifest pins it by digest.
+- The simulator image, `ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app:<version>`, a
+  multi-architecture index for `linux/amd64` and `linux/arm64`. The plugin manifest pins the index by digest.
 
 Each artefact carries a generated third-party notices file: `/app/THIRD-PARTY-NOTICES.md` in the image and
 `net11.0/THIRD-PARTY-NOTICES.md` in the plugin layer. See [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md).
@@ -75,7 +75,7 @@ The plugin itself has no settings. It asks for exactly two permissions, `workloa
 | Health | `adapter-session`, heartbeat every 30 s |
 | Volume | `data`, 1 Gi, `rwo`, mounted at `/data`, criticality `recoverable` |
 | Privileges | `fsGroup: 1654` |
-| Platform | `linux/amd64` |
+| Platform | `linux/amd64`, `linux/arm64` |
 
 The image runs as uid 1654, and `fsGroup: 1654` makes `/data` writable for it.
 
