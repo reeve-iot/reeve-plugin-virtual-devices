@@ -2,7 +2,7 @@
   "pluginTypeId": "virtual-devices",
   "displayName": "Virtual Devices",
   "description": "Try Reeve dashboards, scenes and automations with simulated smart devices, no hardware needed. For testing and demos only.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dllAssetName": "Reeve.Plugins.VirtualDevices.dll",
   "sha256": "REPLACED_BY_CI",
   "capabilities": [ "input" ],
@@ -21,7 +21,7 @@
         "image": {
           "ref": "ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app",
           "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-          "platforms": ["linux/amd64"]
+          "platforms": ["linux/amd64", "linux/arm64"]
         },
         "health": {
           "mode": "adapter-session",

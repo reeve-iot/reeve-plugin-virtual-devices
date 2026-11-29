@@ -29,10 +29,38 @@ jobs:
     name: CI
     uses: ./.github/workflows/ci.yml
 
-  build:
-    name: Build the image and the signed plugin artifact
-    runs-on: ubuntu-latest
+  image:
+    name: Build the simulator image (${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the simulator image
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/image"
+          docker buildx build --platform "linux/${{ matrix.arch }}" --provenance=false --sbom=false \
+            -f adapters/VirtualDevices.App/Dockerfile \
+            --build-arg "VERSION=${GITHUB_REF_NAME#v}" \
+            --output "type=oci,dest=$RUNNER_TEMP/image/image.tar" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ matrix.arch }}
+          path: ${{ runner.temp }}/image/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  build:
+    name: Build the signed plugin artifact
+    needs: [image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check the signing key
         env:
@@ -46,18 +74,15 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-      - uses: docker/setup-buildx-action@v4
-      - name: Build the simulator image
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: images
+      - name: Assemble the image index
         run: |
           set -euo pipefail
           mkdir -p dist
-          docker buildx build --platform linux/amd64 --provenance=false --sbom=false \
-            -f adapters/VirtualDevices.App/Dockerfile \
-            --build-arg "VERSION=${GITHUB_REF_NAME#v}" \
-            --output type=oci,dest=dist/image.tar \
-            --metadata-file "$RUNNER_TEMP/image.json" .
-          jq -r '."containerimage.digest"' "$RUNNER_TEMP/image.json" > dist/image-digest.txt
-          grep -Eq '^sha256:[0-9a-f]{64}$' dist/image-digest.txt
+          bash tools/image-index.sh reeve-plugin.json dist/image-index.json images/image-amd64/image.tar images/image-arm64/image.tar > dist/image-digest.txt
       - name: Pack and sign the plugin
         env:
           SIGNING_KEY: ${{ secrets.REEVE_PLUGIN_SIGNING_KEY }}
@@ -131,6 +156,10 @@ jobs:
         with:
           name: dist
           path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: images
       - name: Install oras
         run: |
           set -euo pipefail
@@ -154,9 +183,16 @@ jobs:
             echo "$IMAGE_REPOSITORY:$version already holds $existing, not $digest; re-run only the failed jobs, or delete that image version and re-run"
             exit 1
           fi
-          mkdir -p "$RUNNER_TEMP/image"
-          tar -xf dist/image.tar -C "$RUNNER_TEMP/image"
-          "$oras" cp --from-oci-layout "$RUNNER_TEMP/image@$digest" "$IMAGE_REPOSITORY:$version"
+          for arch in amd64 arm64; do
+            layout="images/image-$arch/layout"
+            mkdir -p "$layout"
+            tar -xf "images/image-$arch/image.tar" -C "$layout"
+            arch_digest="$(jq -r --arg arch "$arch" '.manifests[] | select(.platform.architecture == $arch) | .digest' dist/image-index.json)"
+            [ "$(jq -r '.manifests[0].digest' "$layout/index.json")" = "$arch_digest" ] || { echo "the $arch image is not the one the index lists"; exit 1; }
+            "$oras" cp --from-oci-layout "$layout@$arch_digest" "$IMAGE_REPOSITORY"
+          done
+          "$oras" manifest push --media-type application/vnd.oci.image.index.v1+json \
+            "$IMAGE_REPOSITORY:$version" dist/image-index.json
           pushed="$("$oras" resolve "$IMAGE_REPOSITORY:$version")"
           [ "$pushed" = "$digest" ] || { echo "the registry holds $pushed for the image, not $digest"; exit 1; }
           cd dist

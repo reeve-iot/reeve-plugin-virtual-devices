@@ -48,8 +48,8 @@ from `Reeve.Adapters.Protocol.MockGateway`.
 ## Pull requests
 
 Open pull requests against `main`. The CI workflow (`.github/workflows/ci.yml`) builds and tests every pull request
-and every push to `main`, builds the simulator image and packs the plugin without a signature. Add a CHANGELOG entry
-for user-visible changes.
+and every push to `main` on `linux/amd64` and `linux/arm64` runners, builds the simulator image for both
+architectures and packs the plugin without a signature. Add a CHANGELOG entry for user-visible changes.
 
 Renovate keeps NuGet packages, the Dockerfile base images and GitHub Actions up to date. The Reeve SDK version and
 .NET major versions are bumped by hand.
@@ -59,11 +59,13 @@ Renovate keeps NuGet packages, the Dockerfile base images and GitHub Actions up 
 1. Move the changes under a new version heading in `CHANGELOG.md`.
 2. Merge to `main`, then push the tag `vX.Y.Z`. The tag sets the version of both artefacts.
 
-The Release workflow (`.github/workflows/release.yml`) runs CI and, at the same time, builds the simulator image and
-packs the plugin with `reeve-plugindev pack`, stamping the image digest into the manifest and signing the build with
-the `REEVE_PLUGIN_SIGNING_KEY` secret under the `reeve` signer label. The secret must hold the Reeve publisher key;
-the workflow checks its public half. Only when CI and the build have both passed does it push the image to
-`ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app:X.Y.Z` and the plugin to
-`ghcr.io/reeve-iot/reeve-plugin-virtual-devices:X.Y.Z`, and then create the GitHub Release with that version's
+The Release workflow (`.github/workflows/release.yml`) runs CI and, at the same time, builds the simulator image
+natively on an amd64 and an arm64 runner. `tools/image-index.sh` joins the two images into an OCI image index, and the
+workflow packs the plugin with `reeve-plugindev pack`, stamping the index digest into the manifest and signing the
+build with the `REEVE_PLUGIN_SIGNING_KEY` secret under the `reeve` signer label. The secret must hold the Reeve
+publisher key; the workflow checks its public half. Only when CI and the build have both passed does it push each
+architecture's image by digest and the index as
+`ghcr.io/reeve-iot/reeve-plugin-virtual-devices/virtual-devices-app:X.Y.Z`, so the registry holds no
+per-architecture tags, then the plugin to `ghcr.io/reeve-iot/reeve-plugin-virtual-devices:X.Y.Z`, and then create the GitHub Release with that version's
 `CHANGELOG.md` section as its notes. The plugin and the image always share a version. A version that is already on
 ghcr is not pushed again, so do not move a published tag; to correct a bad release, publish the next version.
