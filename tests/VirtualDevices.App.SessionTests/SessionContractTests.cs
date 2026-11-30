@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FluentAssertions;
+using AwesomeAssertions;
 using VirtualDevices.App.Services;
 
 namespace VirtualDevices.App.SessionTests;

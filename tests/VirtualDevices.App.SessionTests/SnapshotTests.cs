@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FluentAssertions;
+using AwesomeAssertions;
 using VirtualDevices.App.Services;
 
 namespace VirtualDevices.App.SessionTests;
@@ -80,7 +80,7 @@ public sealed class SnapshotTests
 
         var snapshot = await worker.BuildSnapshotAsync(CancellationToken.None);
 
-        snapshot.States.Should().OnlyContain(s => s.Telemetry.ContainsKey("online"),
+        snapshot.States.Should().NotBeEmpty().And.OnlyContain(s => s.Telemetry.ContainsKey("online"),
             "availability is encoded as the reserved `online` telemetry key");
 
         var lamp = snapshot.States.Single(s => s.ExternalId == "living-room-floor-lamp");

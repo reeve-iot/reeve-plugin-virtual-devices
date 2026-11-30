@@ -1,4 +1,4 @@
-using FluentAssertions;
+using AwesomeAssertions;
 using Reeve.Adapters.Protocol.MockGateway;
 
 namespace VirtualDevices.App.SessionTests;

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FluentAssertions;
+using AwesomeAssertions;
 using Reeve.Adapters.Protocol;
 using VirtualDevices.App.Models;
 using VirtualDevices.App.Services;
@@ -98,7 +98,7 @@ public sealed class HandleCommandTests
             .Success.Should().BeTrue();
 
         var published = Drain(reader);
-        published.Should().OnlyContain(e => e.Type == "device.created");
+        published.Should().NotBeEmpty().And.OnlyContain(e => e.Type == "device.created");
         published.Select(e => e.SourceId).Should().BeEquivalentTo(store.GetAll().Select(d => d.SourceId));
     }
 
