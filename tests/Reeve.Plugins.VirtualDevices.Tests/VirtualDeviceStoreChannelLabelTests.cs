@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FluentAssertions;
+using AwesomeAssertions;
 using VirtualDevices.App.Models;
 using VirtualDevices.App.Services;
 using Xunit;
