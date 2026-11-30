@@ -33,6 +33,6 @@ public sealed class VirtualDeviceHeartbeatSilentTests
         }
         await heartbeat.StopAsync(CancellationToken.None);
 
-        seen.Should().OnlyContain(id => id == "loud");
+        seen.Should().NotBeEmpty().And.OnlyContain(id => id == "loud");
     }
 }

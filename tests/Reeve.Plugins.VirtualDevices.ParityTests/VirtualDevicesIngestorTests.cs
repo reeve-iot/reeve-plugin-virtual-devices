@@ -179,7 +179,7 @@ public sealed class VirtualDevicesIngestorTests
         var act = async () => await plugin.IngestDiscoveredDeviceAsync(SessionWire.Discovery("virtual-mystery-1", dtoJson));
 
         await act.Should().NotThrowAsync("an unmappable device type must never throw");
-        sink.Discovered.Should().OnlyContain(d => d is DiscoveredUnknownDevice,
+        sink.Discovered.Should().NotBeEmpty().And.OnlyContain(d => d is DiscoveredUnknownDevice,
             "an unmappable type is never surfaced as a fabricated typed device — only the honest Unknown");
         sink.CanonicalStateChanges.Should().BeEmpty("an Unknown device produces no canonical typed state");
     }

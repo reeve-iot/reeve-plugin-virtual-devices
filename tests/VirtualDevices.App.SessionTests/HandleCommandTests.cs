@@ -98,7 +98,7 @@ public sealed class HandleCommandTests
             .Success.Should().BeTrue();
 
         var published = Drain(reader);
-        published.Should().OnlyContain(e => e.Type == "device.created");
+        published.Should().NotBeEmpty().And.OnlyContain(e => e.Type == "device.created");
         published.Select(e => e.SourceId).Should().BeEquivalentTo(store.GetAll().Select(d => d.SourceId));
     }
 
