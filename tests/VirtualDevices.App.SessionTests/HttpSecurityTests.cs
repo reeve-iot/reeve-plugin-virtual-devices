@@ -300,7 +300,7 @@ public sealed partial class HttpSecurityTests
     }
 
     [Fact]
-    public async Task ASnapshotFileWithAnOversizedDevice_RestoresTheOthers()
+    public async Task ASnapshotFileWithBadDevices_RestoresEveryOtherDevice()
     {
         var path = Path.Combine(Path.GetTempPath(), $"vd-{Guid.NewGuid():N}.json");
         try
@@ -308,18 +308,41 @@ public sealed partial class HttpSecurityTests
             var now = DateTimeOffset.UtcNow;
             VirtualDeviceDto Device(string id, string name) => new(id, name, "Light", true,
                 System.Text.Json.JsonSerializer.SerializeToElement(new { on = true }), null, null, [], null, now, now, []);
-            var devices = new[] { Device("small", "Small"), Device("huge", new string('x', VirtualDeviceLimits.MaxDeviceBytes)) };
+            var devices = new[]
+            {
+                Device("a1", "A1"),
+                Device("huge", new string('x', VirtualDeviceLimits.MaxDeviceBytes)),
+                Device("a2", "A2"),
+                Device(" ", "Blank id"),
+                Device("no-type", "No type") with { DeviceType = null! },
+                Device("null-tags", "Null tags") with { Tags = null!, RecentCommands = null! },
+                Device("a3", "A3"),
+            };
             await File.WriteAllTextAsync(path, System.Text.Json.JsonSerializer.Serialize<IReadOnlyCollection<VirtualDeviceDto>>(devices, VirtualJsonContext.Default.IReadOnlyCollectionVirtualDeviceDto));
             var store = new VirtualDeviceStore();
 
             new VirtualDeviceFilePersistence(path, Microsoft.Extensions.Logging.Abstractions.NullLogger<VirtualDeviceFilePersistence>.Instance).LoadInto(store);
 
-            store.GetAll().Select(d => d.SourceId).Should().Equal("small");
+            store.GetAll().Select(d => d.SourceId).Should().Equal("a1", "a2", "a3", "null-tags");
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public async Task AScenarioWithoutDevices_IsABadRequestAndLeavesTheStoreAlone()
+    {
+        using var env = StandaloneSimulator();
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        (await client.PostAsJsonAsync("/api/devices", new { sourceId = "lamp", deviceType = "Light" })).EnsureSuccessStatusCode();
+
+        var response = await client.PostAsJsonAsync("/api/scenarios/import", new { });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.GetFromJsonAsync<VirtualDeviceDto[]>("/api/devices")).Should().ContainSingle();
     }
 
     [Fact]

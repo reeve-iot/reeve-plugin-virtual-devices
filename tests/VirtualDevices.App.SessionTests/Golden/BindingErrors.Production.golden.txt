@@ -79,7 +79,8 @@
 
 >>> POST /api/scenarios/import
 {}
-<<< unhandled NullReferenceException
+<<< 400 application/json; charset=utf-8 location=
+"A scenario needs a devices array."
 >>> GET /api/nope
 <<< 404  location=
 

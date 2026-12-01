@@ -174,6 +174,11 @@ public static class VirtualDeviceEndpointExtensions
         VirtualDeviceEventBus events,
         CancellationToken cancellationToken)
     {
+        if (scenario.Devices is null)
+        {
+            return Results.BadRequest("A scenario needs a devices array.");
+        }
+
         var (removed, imported) = store.ReplaceAll(scenario.Devices);
         await PublishDeletesAsync(removed, events, cancellationToken);
 

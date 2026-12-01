@@ -20,12 +20,16 @@ The plugin and the simulator image are released together under one version.
 - The API key is compared in constant time.
 - The plugin refuses a vacuum with more than 256 areas and checks areas in linear time, so a discovery frame can no
   longer keep the Reeve host busy for seconds.
-- The release workflow installs its tools before it writes the signing key, and no workflow keeps the checkout token.
+- The release workflow installs `reeve-plugindev` and downloads the plugin's packages in a step that has no access to
+  the signing key, and no workflow keeps the checkout token.
 
 ### Fixed
 
 - Firing a scene-controller action from the web UI no longer logs a JSON error in the browser.
-- A scenario import that fails no longer empties the store first.
+- A scenario import that fails no longer empties the store first, and one without a `devices` array answers `400`
+  instead of `500`.
+- A device in the snapshot file that cannot be restored is skipped with a warning; before, it stopped the simulator
+  from starting.
 
 ### Changed
 

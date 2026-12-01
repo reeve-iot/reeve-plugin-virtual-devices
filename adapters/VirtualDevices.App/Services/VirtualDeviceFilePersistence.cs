@@ -38,7 +38,7 @@ public sealed class VirtualDeviceFilePersistence
                     {
                         restored += store.Import([device], replaceExisting: true).Count;
                     }
-                    catch (VirtualDeviceTooLargeException ex)
+                    catch (InvalidOperationException ex)
                     {
                         logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
                     }
@@ -47,7 +47,7 @@ public sealed class VirtualDeviceFilePersistence
                 logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", restored, path);
             }
         }
-        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             logger.LogWarning(ex, "Failed to restore virtual devices from {Path}; starting without a snapshot.", path);
         }

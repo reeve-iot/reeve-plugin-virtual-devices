@@ -80,8 +80,8 @@ Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "Act
 Microsoft.AspNetCore.Http.BadHttpRequestException: Failed to read parameter "ScenarioRequest scenario" from the request body as JSON.
 >>> POST /api/scenarios/import
 {}
-<<< 500 text/plain; charset=utf-8 location=
-System.NullReferenceException: Object reference not set to an instance of an object.
+<<< 400 application/json; charset=utf-8 location=
+"A scenario needs a devices array."
 >>> GET /api/nope
 <<< 404  location=
 

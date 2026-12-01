@@ -132,7 +132,7 @@ id answers `404`.
 | `POST /api/seed` | | `200`; adds the demo home's devices that are missing |
 | `POST /api/reset` | | `200`; empties the store. `?seed=true` then loads the demo home |
 | `GET /api/scenarios/export` | | `200` with `{"devices": […]}` |
-| `POST /api/scenarios/import` | `{"devices": […]}` | `200`; replaces the whole store |
+| `POST /api/scenarios/import` | `{"devices": […]}` | `200`; replaces the whole store. `400` without a `devices` array; on any error the store is left as it was |
 | `GET /api/events` | | Server-Sent Events stream of device changes |
 | `GET /media/{sourceId}/snapshot.jpg` | | The camera still; `404` for a device that is not a camera, `503` while the camera is offline |
 

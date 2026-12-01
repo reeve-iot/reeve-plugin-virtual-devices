@@ -104,14 +104,19 @@ public sealed class VirtualDeviceStore
         var result = new List<VirtualDeviceDto>();
         foreach (var item in imported)
         {
+            if (item is null || string.IsNullOrWhiteSpace(item.DeviceType))
+            {
+                throw new InvalidOperationException("Every device needs a deviceType.");
+            }
+
             var device = item with
             {
                 SourceId = NormalizeSourceId(item.SourceId) ?? throw new InvalidOperationException("sourceId is required."),
                 State = item.State.Clone(),
                 Features = WithChannelLabelsFromState(item.Features, item.State),
                 Metadata = item.Metadata?.Clone(),
-                Tags = item.Tags.ToArray(),
-                RecentCommands = item.RecentCommands.Take(25).ToArray(),
+                Tags = item.Tags?.ToArray() ?? [],
+                RecentCommands = item.RecentCommands?.Take(25).ToArray() ?? [],
                 UpdatedAtUtc = DateTimeOffset.UtcNow
             };
             result.Add(VirtualDeviceLimits.EnsureFits(device));
