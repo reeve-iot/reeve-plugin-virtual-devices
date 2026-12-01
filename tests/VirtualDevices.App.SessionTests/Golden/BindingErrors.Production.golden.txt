@@ -79,7 +79,8 @@
 
 >>> POST /api/scenarios/import
 {}
-<<< unhandled NullReferenceException
+<<< 400 application/json; charset=utf-8 location=
+"A scenario needs a devices array."
 >>> GET /api/nope
 <<< 404  location=
 
@@ -93,4 +94,4 @@
 
 >>> GET /api/devices
 <<< 200 application/json; charset=utf-8 location=
-[]
+[{"sourceId":"bind-1","friendlyName":"bind-1","deviceType":"Light","online":false,"state":{"on":false,"brightness":75},"features":null,"room":null,"tags":[],"metadata":null,"createdAtUtc":"<now>","updatedAtUtc":"<now>","recentCommands":[{"commandName":null,"payloadJson":null,"clientId":null,"receivedAtUtc":"<now>"}]}]

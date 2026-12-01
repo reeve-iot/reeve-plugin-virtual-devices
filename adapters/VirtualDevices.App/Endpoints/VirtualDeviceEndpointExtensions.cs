@@ -174,9 +174,14 @@ public static class VirtualDeviceEndpointExtensions
         VirtualDeviceEventBus events,
         CancellationToken cancellationToken)
     {
-        await PublishDeletesAsync(store.Reset(), events, cancellationToken);
+        if (scenario.Devices is null)
+        {
+            return Results.BadRequest("A scenario needs a devices array.");
+        }
 
-        var imported = store.Import(scenario.Devices);
+        var (removed, imported) = store.ReplaceAll(scenario.Devices);
+        await PublishDeletesAsync(removed, events, cancellationToken);
+
         foreach (var device in imported)
         {
             await events.PublishAsync(VirtualDeviceEvent.DeviceCreated(device), cancellationToken);
@@ -228,7 +233,7 @@ public static class VirtualDeviceEndpointExtensions
         context.Response.Headers.CacheControl = "no-cache";
         context.Response.Headers.Connection = "keep-alive";
 
-        var reader = events.Subscribe();
+        var reader = events.SubscribeLossy(VirtualDeviceLimits.EventStreamBufferSize);
         try
         {
             await foreach (var evt in reader.ReadAllAsync(cancellationToken))

@@ -33,7 +33,7 @@ public sealed class VirtualDeviceStore
                 return false;
             }
 
-            device = Build(sourceId, request, now, now, []);
+            device = VirtualDeviceLimits.EnsureFits(Build(sourceId, request, now, now, []));
             devices[sourceId] = device;
             return true;
         }
@@ -49,7 +49,7 @@ public sealed class VirtualDeviceStore
                 return false;
             }
 
-            device = Build(sourceId, request, current.CreatedAtUtc, DateTimeOffset.UtcNow, current.RecentCommands);
+            device = VirtualDeviceLimits.EnsureFits(Build(sourceId, request, current.CreatedAtUtc, DateTimeOffset.UtcNow, current.RecentCommands));
             devices[sourceId] = device;
             return true;
         }
@@ -71,30 +71,58 @@ public sealed class VirtualDeviceStore
     {
         lock (gate)
         {
-            var result = new List<VirtualDeviceDto>();
-            foreach (var item in imported)
+            var result = Prepare(imported).Where(d => replaceExisting || !devices.ContainsKey(d.SourceId)).ToList();
+            foreach (var device in result)
             {
-                if (!replaceExisting && devices.ContainsKey(item.SourceId))
-                {
-                    continue;
-                }
-
-                var device = item with
-                {
-                    SourceId = NormalizeSourceId(item.SourceId) ?? throw new InvalidOperationException("sourceId is required."),
-                    State = item.State.Clone(),
-                    Features = WithChannelLabelsFromState(item.Features, item.State),
-                    Metadata = item.Metadata?.Clone(),
-                    Tags = item.Tags.ToArray(),
-                    RecentCommands = item.RecentCommands.Take(25).ToArray(),
-                    UpdatedAtUtc = DateTimeOffset.UtcNow
-                };
                 devices[device.SourceId] = device;
-                result.Add(device);
             }
 
             return result;
         }
+    }
+
+    /// <summary>
+    /// Replaces the whole store with <paramref name="imported"/>. Nothing changes when a device is invalid or too large.
+    /// </summary>
+    public (IReadOnlyCollection<string> Removed, IReadOnlyCollection<VirtualDeviceDto> Imported) ReplaceAll(IEnumerable<VirtualDeviceDto> imported)
+    {
+        lock (gate)
+        {
+            var prepared = Prepare(imported);
+            var removed = Reset();
+            foreach (var device in prepared)
+            {
+                devices[device.SourceId] = device;
+            }
+
+            return (removed, prepared);
+        }
+    }
+
+    private static List<VirtualDeviceDto> Prepare(IEnumerable<VirtualDeviceDto> imported)
+    {
+        var result = new List<VirtualDeviceDto>();
+        foreach (var item in imported)
+        {
+            if (item is null || string.IsNullOrWhiteSpace(item.DeviceType))
+            {
+                throw new InvalidOperationException("Every device needs a deviceType.");
+            }
+
+            var device = item with
+            {
+                SourceId = NormalizeSourceId(item.SourceId) ?? throw new InvalidOperationException("sourceId is required."),
+                State = item.State.Clone(),
+                Features = WithChannelLabelsFromState(item.Features, item.State),
+                Metadata = item.Metadata?.Clone(),
+                Tags = item.Tags?.ToArray() ?? [],
+                RecentCommands = item.RecentCommands?.Take(25).ToArray() ?? [],
+                UpdatedAtUtc = DateTimeOffset.UtcNow
+            };
+            result.Add(VirtualDeviceLimits.EnsureFits(device));
+        }
+
+        return result;
     }
 
     public bool PatchState(string sourceId, JsonElement statePatch, out VirtualDeviceDto device)
@@ -107,11 +135,11 @@ public sealed class VirtualDeviceStore
                 return false;
             }
 
-            device = current with
+            device = VirtualDeviceLimits.EnsureFits(current with
             {
                 State = ApplyDeviceDynamics(current.DeviceType, Merge(current.State, statePatch), statePatch),
                 UpdatedAtUtc = DateTimeOffset.UtcNow
-            };
+            });
             devices[sourceId] = device;
             return true;
         }
@@ -157,6 +185,7 @@ public sealed class VirtualDeviceStore
                 : new JsonObject();
             node["action"] = action;
             synthesizedState = JsonSerializer.SerializeToElement(node, VirtualJsonContext.Default.JsonObject);
+            VirtualDeviceLimits.EnsureFits(current with { State = synthesizedState });
             return true;
         }
     }
@@ -191,12 +220,12 @@ public sealed class VirtualDeviceStore
             var commands = new[] { command }.Concat(current.RecentCommands).Take(25).ToArray();
             var payload = request.PayloadJson is { ValueKind: JsonValueKind.Object } json ? json : default;
 
-            device = current with
+            device = VirtualDeviceLimits.EnsureFits(current with
             {
                 State = payload.ValueKind == JsonValueKind.Object ? ApplyDeviceDynamics(current.DeviceType, Merge(current.State, payload), payload) : current.State.Clone(),
                 RecentCommands = commands,
                 UpdatedAtUtc = DateTimeOffset.UtcNow
-            };
+            });
             devices[sourceId] = device;
             return true;
         }

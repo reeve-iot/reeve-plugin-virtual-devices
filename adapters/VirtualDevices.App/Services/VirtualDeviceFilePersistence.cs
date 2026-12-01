@@ -31,8 +31,20 @@ public sealed class VirtualDeviceFilePersistence
             var devices = JsonSerializer.Deserialize(stream, VirtualJsonContext.Default.IReadOnlyCollectionVirtualDeviceDto);
             if (devices is { Count: > 0 })
             {
-                var imported = store.Import(devices, replaceExisting: true);
-                logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", imported.Count, path);
+                var restored = 0;
+                foreach (var device in devices)
+                {
+                    try
+                    {
+                        restored += store.Import([device], replaceExisting: true).Count;
+                    }
+                    catch (InvalidOperationException ex)
+                    {
+                        logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
+                    }
+                }
+
+                logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", restored, path);
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

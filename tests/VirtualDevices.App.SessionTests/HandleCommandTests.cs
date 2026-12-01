@@ -38,6 +38,21 @@ public sealed class HandleCommandTests
     }
 
     [Fact]
+    public async Task A_set_that_would_make_the_device_too_large_fails_and_leaves_it_alone()
+    {
+        var worker = Seeded(out var store);
+        store.TryGet("living-room-floor-lamp", out var before);
+        var big = JsonSerializer.Serialize(new string('x', VirtualDeviceLimits.MaxDeviceBytes));
+
+        var response = await worker.HandleCommandAsync(SetCommand("living-room-floor-lamp", $$"""{"note":{{big}}}"""), CancellationToken.None);
+
+        response.Success.Should().BeFalse();
+        response.ErrorCode.Should().Be("handler_error");
+        store.TryGet("living-room-floor-lamp", out var after);
+        after.Should().BeSameAs(before);
+    }
+
+    [Fact]
     public async Task Set_KnownDevice_Succeeds_AndAppliesOnlyThePatch()
     {
         var worker = Seeded(out var store);

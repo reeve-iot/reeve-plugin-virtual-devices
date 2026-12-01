@@ -4,6 +4,47 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 The plugin and the simulator image are released together under one version.
 
+## [1.1.0] - 2026-12-01
+
+Built against the Reeve 1.1.0 SDK. It needs Reeve 1.1.0 or later.
+
+### Security
+
+- The release is signed with `reeve-plugindev` 1.1.0, whose signature covers every file of the build
+  (`reeve-build-v1`), not only the plugin DLL. Reeve 1.1.0 treats a multi-file build signed over the DLL alone as
+  unsigned.
+
+- The simulator no longer accepts cross-origin requests from any site. A change that a browser sends from another site
+  answers `403`, no answer carries a CORS grant, and every answer forbids framing. A web page open in a browser that
+  can reach the simulator can no longer change or read its devices, except through DNS rebinding, which `AllowedHosts`
+  blocks. Origins that need browser access can be listed in `VIRTUAL_DEVICES_ALLOWED_ORIGINS`.
+- The web UI escapes device names, ids, states and recorded commands, so a device value can no longer run script in
+  the page.
+- A device is limited to 64 KiB of JSON. One larger device used to stop every snapshot to Reeve, for good once it was
+  saved. A request body larger than 4 MiB answers `413`, and an event-stream client that stops reading keeps at most
+  256 events.
+- The API key is compared in constant time.
+- The plugin refuses a vacuum with more than 256 areas and checks areas in linear time, so a discovery frame can no
+  longer keep the Reeve host busy for seconds.
+- The release workflow installs `reeve-plugindev` and downloads the plugin's packages in a step that has no access to
+  the signing key, and no workflow keeps the checkout token.
+
+### Fixed
+
+- Firing a scene-controller action from the web UI no longer logs a JSON error in the browser.
+- A scenario import that fails no longer empties the store first, and one without a `devices` array answers `400`
+  instead of `500`.
+- A device in the snapshot file that cannot be restored is skipped with a warning; before, it stopped the simulator
+  from starting.
+
+### Changed
+
+- The Reeve SDK packages (`Reeve.PluginAbstractions`, `Reeve.PluginAuthoring`, `Reeve.Contracts`,
+  `Reeve.Adapters.Protocol`, `Reeve.Adapters.Protocol.MockGateway`) and `reeve-plugindev` move to 1.1.0, and
+  `minBackendVersion` to 1.1.0. The TestKit stays at 1.0.0, its newest release.
+- The simulator image's base images are named directly in the Dockerfile, and Renovate is set to pin them and the
+  GitHub Actions to digests.
+
 ## [1.0.1] - 2026-11-29
 
 ### Added
@@ -23,5 +64,6 @@ First release, built against the Reeve 1.0.0 SDK. It needs Reeve 1.0.0 or later.
 - A web UI and REST API for creating, changing and scripting devices of every canonical type, including cameras that
   serve a still image.
 
+[1.1.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.1.0
 [1.0.1]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.0.1
 [1.0.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.0.0

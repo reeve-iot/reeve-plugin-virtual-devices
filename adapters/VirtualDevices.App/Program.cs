@@ -10,6 +10,7 @@ using VirtualDevices.App.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls(builder.Configuration["Urls"] ?? "http://localhost:5179");
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = VirtualDeviceLimits.MaxRequestBodyBytes);
 
 builder.Services.AddSingleton<VirtualDeviceStore>();
 builder.Services.AddSingleton<VirtualDeviceEventBus>();
@@ -41,15 +42,15 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration[WorkloadSessionOptions.EnvV
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.TypeInfoResolver = VirtualJsonContext.Default);
 
-builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
-    .AllowAnyOrigin()
-    .AllowAnyHeader()
-    .AllowAnyMethod()));
+var allowedOrigins = CrossSiteRequestGuard.ReadAllowedOrigins(builder.Configuration);
+builder.Services.AddAllowedOriginsCors(allowedOrigins);
 
 var app = builder.Build();
 
-app.UseCors();
+app.UseVirtualDeviceSecurityHeaders();
+app.UseCrossSiteRequestGuard(allowedOrigins);
 app.UseVirtualDeviceApiKey();
+app.UseVirtualDeviceTooLargeResponse();
 app.MapVirtualDeviceEndpoints();
 
 var store = app.Services.GetRequiredService<VirtualDeviceStore>();

@@ -67,27 +67,41 @@ const $ = id => document.getElementById(id);
 async function api(path, opts) {
   const res = await fetch(path, { headers: { 'content-type': 'application/json' }, ...opts });
   if (!res.ok) throw new Error(await res.text());
-  if (res.status === 204) return null;
-  return res.json();
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const json = value => esc(JSON.stringify(value, null, 2));
 async function load() {
   const devices = await api('/api/devices');
-  $('devices').innerHTML = devices.map(d => `<article class="device">
-    <header><strong>${d.friendlyName}</strong><span class="muted">${d.sourceId} · ${d.deviceType} · ${d.online ? 'online' : 'offline'}</span></header>
-    <pre>${JSON.stringify(d.state, null, 2)}</pre>
+  $('devices').innerHTML = devices.map(d => `<article class="device" data-id="${esc(d.sourceId)}">
+    <header><strong>${esc(d.friendlyName)}</strong><span class="muted">${esc(d.sourceId)} · ${esc(d.deviceType)} · ${d.online ? 'online' : 'offline'}</span></header>
+    <pre>${json(d.state)}</pre>
     <div class="row">
-      <button onclick="edit('${d.sourceId}')">Edit</button>
-      <button onclick="toggle('${d.sourceId}', ${!d.online})">${d.online ? 'Offline' : 'Online'}</button>
-      <button onclick="removeDevice('${d.sourceId}')">Delete</button>
+      <button data-op="edit">Edit</button>
+      <button data-op="toggle" data-online="${!d.online}">${d.online ? 'Offline' : 'Online'}</button>
+      <button data-op="remove">Delete</button>
     </div>
     ${d.deviceType === 'SceneController' ? `<div class="row">
-      <input id="action-${d.sourceId}" placeholder="action e.g. 1_single" style="flex:1">
-      <button onclick="fireAction('${d.sourceId}')">Fire action</button>
+      <input data-role="action" placeholder="action e.g. 1_single" style="flex:1">
+      <button data-op="fire">Fire action</button>
     </div>` : ''}
     <p class="muted">Last commands</p>
-    <pre>${JSON.stringify(d.recentCommands || [], null, 2)}</pre>
+    <pre>${json(d.recentCommands || [])}</pre>
   </article>`).join('');
 }
+$('devices').addEventListener('click', event => {
+  const button = event.target.closest('button[data-op]');
+  const card = button && button.closest('article[data-id]');
+  if (!card) return;
+  const id = card.dataset.id;
+  switch (button.dataset.op) {
+    case 'edit': edit(id); break;
+    case 'toggle': toggle(id, button.dataset.online === 'true'); break;
+    case 'remove': removeDevice(id); break;
+    case 'fire': fireAction(id, card.querySelector('input[data-role="action"]').value); break;
+  }
+});
 async function edit(id) {
   const d = await api('/api/devices/' + encodeURIComponent(id));
   $('sourceId').value = d.sourceId; $('friendlyName').value = d.friendlyName; $('deviceType').value = d.deviceType; $('online').checked = d.online;
@@ -100,7 +114,7 @@ async function saveDevice() {
   await load();
 }
 async function toggle(id, online) { await api('/api/devices/' + encodeURIComponent(id) + '/availability', { method: 'PATCH', body: JSON.stringify({ online }) }); await load(); }
-async function fireAction(id) { const action = ($('action-' + id) || {}).value; if (!action) return; await api('/api/devices/' + encodeURIComponent(id) + '/actions', { method: 'POST', body: JSON.stringify({ action }) }); }
+async function fireAction(id, action) { if (!action) return; await api('/api/devices/' + encodeURIComponent(id) + '/actions', { method: 'POST', body: JSON.stringify({ action }) }); }
 async function removeDevice(id) { await api('/api/devices/' + encodeURIComponent(id), { method: 'DELETE' }); await load(); }
 async function seed() { await api('/api/seed', { method: 'POST', body: '{}' }); await load(); }
 async function reset(seed) { await api('/api/reset?seed=' + seed, { method: 'POST', body: '{}' }); await load(); }
