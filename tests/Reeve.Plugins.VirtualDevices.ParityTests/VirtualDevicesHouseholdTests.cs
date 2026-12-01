@@ -201,6 +201,41 @@ public sealed class VirtualDevicesHouseholdTests
     }
 
     [Fact]
+    public async Task A_vacuum_whose_rooms_repeat_an_id_is_refused_with_no_discovery()
+    {
+        var (plugin, sink) = await NewPluginAsync();
+
+        await Discover(plugin, "vac", "Vacuum", new { activity = "docked" },
+            new { areas = new object[] { new { id = 1, name = "Kitchen" }, new { id = 1, name = "Hall" } } });
+
+        sink.Discovered.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_vacuum_with_the_most_rooms_allowed_is_discovered()
+    {
+        var (plugin, sink) = await NewPluginAsync();
+        var areas = Enumerable.Range(1, VirtualDeviceMapper.MaxVacuumAreas).Select(i => new { id = i }).ToArray();
+
+        await Discover(plugin, "vac", "Vacuum", new { activity = "docked" }, new { areas });
+
+        sink.Discovered.Should().ContainSingle().Which.Should().BeOfType<DiscoveredVacuumDevice>();
+    }
+
+    [Fact]
+    public async Task A_vacuum_with_too_many_rooms_is_refused_quickly()
+    {
+        var (plugin, sink) = await NewPluginAsync();
+        var areas = Enumerable.Range(1, 40_000).Select(i => new { id = i }).ToArray();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        await Discover(plugin, "vac", "Vacuum", new { activity = "docked" }, new { areas });
+
+        sink.Discovered.Should().BeEmpty();
+        clock.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "the plugin runs in the host process and must not spend seconds on one frame");
+    }
+
+    [Fact]
     public void Selecting_rooms_sends_their_names_as_the_selection()
     {
         var command = DeviceCommand.Single(DeviceType.Vacuum, DeviceCommandValue.TokenSet("vacuum.selectedAreas", ["Kitchen", "Area 11001"]));

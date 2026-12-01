@@ -110,6 +110,9 @@ public static class CrossSiteRequestGuard
             return null;
         }
 
-        return uri.GetLeftPart(UriPartial.Authority).ToLowerInvariant();
+        // Browsers send an internationalised host in its punycode form, so compare that form.
+        var host = uri.HostNameType == UriHostNameType.IPv6 ? uri.Host : uri.IdnHost;
+        var port = uri.IsDefaultPort ? string.Empty : $":{uri.Port}";
+        return $"{uri.Scheme}://{host}{port}".ToLowerInvariant();
     }
 }

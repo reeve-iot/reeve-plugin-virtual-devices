@@ -174,9 +174,9 @@ public static class VirtualDeviceEndpointExtensions
         VirtualDeviceEventBus events,
         CancellationToken cancellationToken)
     {
-        await PublishDeletesAsync(store.Reset(), events, cancellationToken);
+        var (removed, imported) = store.ReplaceAll(scenario.Devices);
+        await PublishDeletesAsync(removed, events, cancellationToken);
 
-        var imported = store.Import(scenario.Devices);
         foreach (var device in imported)
         {
             await events.PublishAsync(VirtualDeviceEvent.DeviceCreated(device), cancellationToken);

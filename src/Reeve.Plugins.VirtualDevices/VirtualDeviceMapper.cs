@@ -407,6 +407,8 @@ internal static class VirtualDeviceMapper
         return fallback;
     }
 
+    internal const int MaxVacuumAreas = 256;
+
     private static IReadOnlyList<CapabilityOption> VacuumAreas(VirtualDeviceDto device)
     {
         if (!TryGetFeature(device.Features, "areas", out var areas) || areas.ValueKind != JsonValueKind.Array)
@@ -414,7 +416,14 @@ internal static class VirtualDeviceMapper
             return [];
         }
 
+        if (areas.GetArrayLength() > MaxVacuumAreas)
+        {
+            throw new InvalidOperationException($"Vacuum '{device.SourceId}': features.areas has more than {MaxVacuumAreas} entries.");
+        }
+
         var options = new List<CapabilityOption>();
+        var tokens = new HashSet<string>(StringComparer.Ordinal);
+        var ids = new HashSet<long>();
         foreach (var area in areas.EnumerateArray())
         {
             if (area.ValueKind != JsonValueKind.Object || !area.TryGetProperty("id", out var id) || !id.TryGetInt64(out var number))
@@ -424,7 +433,7 @@ internal static class VirtualDeviceMapper
 
             var name = area.TryGetProperty("name", out var label) && label.ValueKind == JsonValueKind.String ? label.GetString()?.Trim() : null;
             var token = string.IsNullOrEmpty(name) ? $"Area {number}" : name;
-            if (options.Any(o => o.Token == token || o.SourceId == number.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            if (!tokens.Add(token) | !ids.Add(number))
             {
                 throw new InvalidOperationException($"Vacuum '{device.SourceId}': area '{token}' (id {number}) repeats a name or an id.");
             }

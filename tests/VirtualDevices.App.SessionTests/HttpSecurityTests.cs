@@ -163,6 +163,8 @@ public sealed partial class HttpSecurityTests
         factory.UseKestrel(0);
         factory.StartServer();
         using var client = factory.CreateClient();
+        // Wait for the server's answer before sending the body, so Kestrel's early 413 does not break the upload.
+        client.DefaultRequestHeaders.ExpectContinue = true;
         var name = new string('x', (int)VirtualDeviceLimits.MaxRequestBodyBytes);
         using var body = new StringContent($$"""{"deviceType":"Light","friendlyName":"{{name}}"}""", Encoding.UTF8, "application/json");
 
@@ -200,11 +202,135 @@ public sealed partial class HttpSecurityTests
         interpolations.Should().NotBeEmpty();
         interpolations.Where(e => e.Contains("d.", StringComparison.Ordinal))
             .Where(e => !e.StartsWith("esc(", StringComparison.Ordinal) && !e.StartsWith("json(", StringComparison.Ordinal))
-            .Should().OnlyContain(e => e.StartsWith("d.online ?", StringComparison.Ordinal)
-                || e == "!d.online"
-                || e.StartsWith("d.deviceType === 'SceneController' ?", StringComparison.Ordinal),
+            .Should().OnlyContain(e => e == "d.online ? 'online' : 'offline'"
+                || e == "d.online ? 'Offline' : 'Online'"
+                || e == "!d.online",
                 "a device value interpolated into the page's HTML unescaped lets a device name run script");
         PageHtml.Content.Should().NotContain("onclick=\"edit(").And.NotContain("onclick=\"toggle(");
+    }
+
+    [Fact]
+    public async Task EveryAnswer_ForbidsFramingAndSniffing()
+    {
+        using var env = StandaloneSimulator();
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        foreach (var path in new[] { "/", "/api/devices", "/api/nope" })
+        {
+            var response = await client.GetAsync(path);
+
+            response.Headers.GetValues("X-Frame-Options").Should().Equal("DENY");
+            response.Headers.GetValues("Content-Security-Policy").Should().Equal("frame-ancestors 'none'");
+            response.Headers.GetValues("X-Content-Type-Options").Should().Equal("nosniff");
+        }
+    }
+
+    [Fact]
+    public async Task AnInternationalisedAllowedOrigin_MatchesItsPunycodeForm()
+    {
+        using var env = StandaloneSimulator(allowedOrigins: "http://bücher.example");
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var response = await client.SendAsync(Reset(("Origin", "http://xn--bcher-kva.example"), ("Sec-Fetch-Site", "cross-site")));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.GetValues("Access-Control-Allow-Origin").Should().Equal("http://xn--bcher-kva.example");
+    }
+
+    [Fact]
+    public async Task ADeviceOverTheSizeLimit_IsRefused()
+    {
+        using var env = StandaloneSimulator();
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        var quotes = new string('"', VirtualDeviceLimits.MaxDeviceBytes / 4);
+
+        var response = await client.PostAsJsonAsync("/api/devices", new { sourceId = "big", deviceType = "Light", state = new { note = quotes } });
+
+        response.StatusCode.Should().Be(HttpStatusCode.RequestEntityTooLarge);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("'big'");
+        (await client.GetFromJsonAsync<VirtualDeviceDto[]>("/api/devices")).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AStateThatGrowsPastTheSizeLimit_StopsGrowing()
+    {
+        using var env = StandaloneSimulator();
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        (await client.PostAsJsonAsync("/api/devices", new { sourceId = "lamp", deviceType = "Light" })).EnsureSuccessStatusCode();
+        var chunk = new string('x', 20 * 1024);
+
+        var statuses = new List<HttpStatusCode>();
+        for (var i = 0; i < 5; i++)
+        {
+            var patch = new Dictionary<string, string> { [$"k{i}"] = chunk };
+            statuses.Add((await client.PatchAsJsonAsync("/api/devices/lamp/state", patch)).StatusCode);
+        }
+
+        statuses.Should().Equal(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK,
+            HttpStatusCode.RequestEntityTooLarge, HttpStatusCode.RequestEntityTooLarge);
+        var lamp = await client.GetFromJsonAsync<VirtualDeviceDto>("/api/devices/lamp");
+        VirtualDeviceLimits.SerializedSize(lamp!).Should().BeLessThanOrEqualTo(VirtualDeviceLimits.MaxDeviceBytes);
+    }
+
+    [Fact]
+    public async Task AScenarioWithADeviceOverTheSizeLimit_LeavesTheStoreAlone()
+    {
+        using var env = StandaloneSimulator();
+        using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        (await client.PostAsJsonAsync("/api/devices", new { sourceId = "lamp", deviceType = "Light" })).EnsureSuccessStatusCode();
+        var big = new string('x', VirtualDeviceLimits.MaxDeviceBytes);
+        var scenario = new
+        {
+            devices = new object[]
+            {
+                new { sourceId = "a", friendlyName = "A", deviceType = "Light", online = true, state = new { }, tags = Array.Empty<string>(), recentCommands = Array.Empty<object>() },
+                new { sourceId = "b", friendlyName = big, deviceType = "Light", online = true, state = new { }, tags = Array.Empty<string>(), recentCommands = Array.Empty<object>() },
+            },
+        };
+
+        var response = await client.PostAsJsonAsync("/api/scenarios/import", scenario);
+
+        response.StatusCode.Should().Be(HttpStatusCode.RequestEntityTooLarge);
+        (await client.GetFromJsonAsync<VirtualDeviceDto[]>("/api/devices")).Should().ContainSingle().Which.SourceId.Should().Be("lamp");
+    }
+
+    [Fact]
+    public async Task ASnapshotFileWithAnOversizedDevice_RestoresTheOthers()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"vd-{Guid.NewGuid():N}.json");
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            VirtualDeviceDto Device(string id, string name) => new(id, name, "Light", true,
+                System.Text.Json.JsonSerializer.SerializeToElement(new { on = true }), null, null, [], null, now, now, []);
+            var devices = new[] { Device("small", "Small"), Device("huge", new string('x', VirtualDeviceLimits.MaxDeviceBytes)) };
+            await File.WriteAllTextAsync(path, System.Text.Json.JsonSerializer.Serialize<IReadOnlyCollection<VirtualDeviceDto>>(devices, VirtualJsonContext.Default.IReadOnlyCollectionVirtualDeviceDto));
+            var store = new VirtualDeviceStore();
+
+            new VirtualDeviceFilePersistence(path, Microsoft.Extensions.Logging.Abstractions.NullLogger<VirtualDeviceFilePersistence>.Instance).LoadInto(store);
+
+            store.GetAll().Select(d => d.SourceId).Should().Equal("small");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void AnActionThatWouldMakeTheStateTooLarge_IsRefused()
+    {
+        var store = new VirtualDeviceStore();
+        store.Create(new VirtualDeviceUpsertRequest("remote", "Remote", "SceneController", true, null, null, null, null, null));
+
+        var fire = () => store.TrySynthesizeAction("remote", new string('x', VirtualDeviceLimits.MaxDeviceBytes), out _);
+
+        fire.Should().Throw<VirtualDeviceTooLargeException>();
     }
 
     [GeneratedRegex(@"\$\{([^`{}]*(?:\{[^`{}]*\}[^`{}]*)*)\}")]

@@ -9,23 +9,28 @@ The plugin and the simulator image are released together under one version.
 ### Security
 
 - The simulator no longer accepts cross-origin requests from any site. A change that a browser sends from another site
-  answers `403`, and no answer carries a CORS grant, so a web page open in a browser that can reach the simulator can
-  no longer change or read its devices. Origins that need browser access can be listed in
-  `VIRTUAL_DEVICES_ALLOWED_ORIGINS`.
+  answers `403`, no answer carries a CORS grant, and every answer forbids framing. A web page open in a browser that
+  can reach the simulator can no longer change or read its devices, except through DNS rebinding, which `AllowedHosts`
+  blocks. Origins that need browser access can be listed in `VIRTUAL_DEVICES_ALLOWED_ORIGINS`.
 - The web UI escapes device names, ids, states and recorded commands, so a device value can no longer run script in
   the page.
+- A device is limited to 64 KiB of JSON. One larger device used to stop every snapshot to Reeve, for good once it was
+  saved. A request body larger than 4 MiB answers `413`, and an event-stream client that stops reading keeps at most
+  256 events.
 - The API key is compared in constant time.
-- A request body larger than 1 MiB answers `413`, and an event-stream client that stops reading keeps at most 256
-  events instead of growing the simulator's memory.
+- The plugin refuses a vacuum with more than 256 areas and checks areas in linear time, so a discovery frame can no
+  longer keep the Reeve host busy for seconds.
+- The release workflow installs its tools before it writes the signing key, and no workflow keeps the checkout token.
 
 ### Fixed
 
 - Firing a scene-controller action from the web UI no longer logs a JSON error in the browser.
+- A scenario import that fails no longer empties the store first.
 
 ### Changed
 
-- The simulator image's base images are named directly in the Dockerfile, so Renovate can pin them by digest, and
-  Renovate pins GitHub Actions to commit digests.
+- The simulator image's base images are named directly in the Dockerfile, and Renovate is set to pin them and the
+  GitHub Actions to digests.
 
 ## [1.0.1] - 2026-11-29
 

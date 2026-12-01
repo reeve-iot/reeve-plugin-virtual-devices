@@ -47,8 +47,10 @@ builder.Services.AddAllowedOriginsCors(allowedOrigins);
 
 var app = builder.Build();
 
+app.UseVirtualDeviceSecurityHeaders();
 app.UseCrossSiteRequestGuard(allowedOrigins);
 app.UseVirtualDeviceApiKey();
+app.UseVirtualDeviceTooLargeResponse();
 app.MapVirtualDeviceEndpoints();
 
 var store = app.Services.GetRequiredService<VirtualDeviceStore>();
