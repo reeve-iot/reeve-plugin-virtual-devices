@@ -64,6 +64,8 @@ The plugin itself has no settings. It asks for exactly two permissions, `workloa
 | `VIRTUAL_DEVICES_SEED_ON_START` | `false` | `true` or `1` adds the demo home's devices on start. |
 | `VIRTUAL_DEVICES_HEARTBEAT_SECONDS` | `60` | Heartbeat interval. `0` or a negative value turns the heartbeat off; a value that is not an integer means 60. |
 | `VIRTUAL_DEVICES_API_KEY` | unset | Requires an `X-Api-Key` header with this value on every request except `/`; others get `401`. See [API key](#api-key). |
+| `VIRTUAL_DEVICES_ALLOWED_ORIGINS` | unset | Comma-separated origins, such as `https://tools.example`, that may call the API from a browser. See [Browser access](#browser-access). |
+| `AllowedHosts` | `*` | ASP.NET host filtering: semicolon-separated host names the simulator answers to. Set it to block DNS rebinding when you run the simulator on your own machine. |
 | `REEVE_GATEWAY_URL`, `REEVE_WORKLOAD_TOKEN`, `REEVE_SPEC_HASH`, `REEVE_INSTANCE_ID` | set by Reeve | A non-blank gateway URL makes the simulator open the workload session. |
 
 ### Workload
@@ -79,9 +81,20 @@ The plugin itself has no settings. It asks for exactly two permissions, `workloa
 
 The image runs as uid 1654, and `fsGroup: 1654` makes `/data` writable for it.
 
+### Browser access
+
+The simulator's own web UI works from any address. A change (`POST`, `PUT`, `PATCH`, `DELETE`) that a browser sends from
+another page, which the browser marks with `Sec-Fetch-Site: cross-site` or `same-site` or with an `Origin` that is not
+the simulator's own, answers `403`, and no answer carries a CORS grant. Clients that are not browsers, such as curl,
+scripts and Reeve, send neither header and are not affected. To drive the simulator from a web tool on another origin,
+list that origin in `VIRTUAL_DEVICES_ALLOWED_ORIGINS`; the simulator then grants it CORS and accepts its changes. A value
+that is not an `http` or `https` origin stops the simulator at start.
+
+A request body larger than 1 MiB answers `413`.
+
 ### API key
 
-The simulator has no authentication by default and accepts cross-origin requests from any site. The API key exists
+The simulator has no authentication by default. The API key exists
 for a standalone simulator driven by scripts. When it is set, the built-in web UI stops working, because the page sends
 no key, and so do camera stills, which Reeve fetches without one. Reeve's demo content seeder sends the key only when
 the backend has `VIRTUAL_DEVICES_API_KEY` set as well. The manifest never sets it.

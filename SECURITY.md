@@ -1,8 +1,10 @@
 # Security policy
 
-Virtual Devices is a test and demo tool. Its simulator has no authentication by default and accepts cross-origin
-requests from any site, so any web page open in a browser that can reach the simulator can read and change its
-devices. Do not run it on a network you do not trust.
+Virtual Devices is a test and demo tool. Its simulator has no authentication by default, so anything on the network
+that can reach its port can read and change its devices. Do not run it on a network you do not trust. The simulator
+refuses changes that a browser sends from another site and grants no cross-origin reads, unless the origin is listed in
+`VIRTUAL_DEVICES_ALLOWED_ORIGINS`. It does not check the `Host` header unless you set `AllowedHosts`, so a page that
+uses DNS rebinding can still reach a simulator on your own machine.
 
 ## Reporting a vulnerability
 

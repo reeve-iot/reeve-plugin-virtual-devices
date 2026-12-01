@@ -228,7 +228,7 @@ public static class VirtualDeviceEndpointExtensions
         context.Response.Headers.CacheControl = "no-cache";
         context.Response.Headers.Connection = "keep-alive";
 
-        var reader = events.Subscribe();
+        var reader = events.SubscribeLossy(VirtualDeviceLimits.EventStreamBufferSize);
         try
         {
             await foreach (var evt in reader.ReadAllAsync(cancellationToken))

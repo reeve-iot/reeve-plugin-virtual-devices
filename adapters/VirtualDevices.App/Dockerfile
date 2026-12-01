@@ -1,13 +1,11 @@
-ARG DOTNET_SDK_TAG=11.0
-ARG DOTNET_RUNTIME_TAG=11.0
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_SDK_TAG} AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY nuget.config Directory.Build.props Directory.Build.targets ./
 COPY tools/third-party-notices/ tools/third-party-notices/
 COPY adapters/VirtualDevices.App/ adapters/VirtualDevices.App/
 RUN dotnet publish adapters/VirtualDevices.App/VirtualDevices.App.csproj -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_RUNTIME_TAG}
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 
 ARG VERSION=dev
 
