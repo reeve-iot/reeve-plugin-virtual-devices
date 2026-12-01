@@ -6,7 +6,13 @@ The plugin and the simulator image are released together under one version.
 
 ## [1.1.0] - 2026-12-01
 
+Built against the Reeve 1.1.0 SDK. It needs Reeve 1.1.0 or later.
+
 ### Security
+
+- The release is signed with `reeve-plugindev` 1.1.0, whose signature covers every file of the build
+  (`reeve-build-v1`), not only the plugin DLL. Reeve 1.1.0 treats a multi-file build signed over the DLL alone as
+  unsigned.
 
 - The simulator no longer accepts cross-origin requests from any site. A change that a browser sends from another site
   answers `403`, no answer carries a CORS grant, and every answer forbids framing. A web page open in a browser that
@@ -33,6 +39,9 @@ The plugin and the simulator image are released together under one version.
 
 ### Changed
 
+- The Reeve SDK packages (`Reeve.PluginAbstractions`, `Reeve.PluginAuthoring`, `Reeve.Contracts`,
+  `Reeve.Adapters.Protocol`, `Reeve.Adapters.Protocol.MockGateway`) and `reeve-plugindev` move to 1.1.0, and
+  `minBackendVersion` to 1.1.0. The TestKit stays at 1.0.0, its newest release.
 - The simulator image's base images are named directly in the Dockerfile, and Renovate is set to pin them and the
   GitHub Actions to digests.
 

@@ -4,7 +4,7 @@ Virtual Devices is a test and demo tool. Do not install it on a home you rely on
 
 ## Requirements
 
-- Reeve 1.0.0 or later. Reeve refuses to install a release whose `minBackendVersion` is above its own version, unless
+- Reeve 1.1.0 or later. Reeve refuses to install a release whose `minBackendVersion` is above its own version, unless
   the operator has set compatibility enforcement to `Warn`.
 - A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` or `linux/arm64`
   container and apply `privileges.fsGroup`. Installing the plugin asks the operator to approve that privilege.
