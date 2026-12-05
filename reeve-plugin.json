@@ -2,7 +2,7 @@
   "pluginTypeId": "virtual-devices",
   "displayName": "Virtual Devices",
   "description": "Try Reeve dashboards, scenes and automations with simulated smart devices, no hardware needed. For testing and demos only.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "dllAssetName": "Reeve.Plugins.VirtualDevices.dll",
   "sha256": "REPLACED_BY_CI",
   "capabilities": [ "input" ],
