@@ -40,7 +40,10 @@ public sealed class VirtualDeviceFilePersistence
                     }
                     catch (InvalidOperationException ex)
                     {
-                        logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
+                        if (logger.IsEnabled(LogLevel.Warning))
+                        {
+                            logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
+                        }
                     }
                 }
 

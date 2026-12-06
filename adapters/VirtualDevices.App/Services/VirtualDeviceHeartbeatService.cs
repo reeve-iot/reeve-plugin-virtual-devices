@@ -81,7 +81,10 @@ public sealed class VirtualDeviceHeartbeatService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Virtual device heartbeat every {Seconds}s.", interval.TotalSeconds);
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("Virtual device heartbeat every {Seconds}s.", interval.TotalSeconds);
+        }
         using var beats = timer ?? throw new InvalidOperationException("The heartbeat runs only through StartAsync.");
         while (await beats.WaitForNextTickAsync(stoppingToken))
         {
