@@ -45,9 +45,12 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
         var gatewayUrl = ReadEnv(WorkloadSessionOptions.EnvVars.GatewayUrl);
         if (string.IsNullOrWhiteSpace(gatewayUrl) || !Uri.TryCreate(gatewayUrl, UriKind.Absolute, out var gatewayUri))
         {
-            _logger.LogInformation(
-                "No {EnvVar} configured; virtual-devices session worker is dormant (HTTP+SSE only).",
-                WorkloadSessionOptions.EnvVars.GatewayUrl);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation(
+                    "No {EnvVar} configured; virtual-devices session worker is dormant (HTTP+SSE only).",
+                    WorkloadSessionOptions.EnvVars.GatewayUrl);
+            }
             return;
         }
 
@@ -211,7 +214,10 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogDebug(ex, "Error translating event {Type} for {SourceId}", evt.Type, evt.SourceId);
+                    if (_logger.IsEnabled(LogLevel.Debug))
+                    {
+                        _logger.LogDebug(ex, "Error translating event {Type} for {SourceId}", evt.Type, evt.SourceId);
+                    }
                 }
             }
         }
@@ -287,11 +293,21 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
         return string.IsNullOrWhiteSpace(value) ? _configuration[key] : value;
     }
 
-    public void OnSessionEstablished() =>
-        _logger.LogInformation("Workload session established with the gateway (instance {InstanceId}).", _instanceId);
+    public void OnSessionEstablished()
+    {
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Workload session established with the gateway (instance {InstanceId}).", _instanceId);
+        }
+    }
 
-    public void OnSnapshotSent(SnapshotPayload snapshot) =>
-        _logger.LogInformation("Pushed snapshot: {Devices} device(s), {States} state(s).", snapshot.Devices.Count, snapshot.States.Count);
+    public void OnSnapshotSent(SnapshotPayload snapshot)
+    {
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Pushed snapshot: {Devices} device(s), {States} state(s).", snapshot.Devices.Count, snapshot.States.Count);
+        }
+    }
 
     public void OnConnectFailed(Exception exception) =>
         _logger.LogWarning(exception, "Gateway connect attempt failed; will retry with backoff.");
@@ -299,12 +315,27 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
     public void OnSessionFaulted(Exception exception) =>
         _logger.LogWarning(exception, "Workload session ended; will reconnect.");
 
-    public void OnReconnectScheduled(int attempt, TimeSpan delay) =>
-        _logger.LogInformation("Reconnect scheduled (attempt {Attempt}) in {DelayMs} ms.", attempt, (int)delay.TotalMilliseconds);
+    public void OnReconnectScheduled(int attempt, TimeSpan delay)
+    {
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Reconnect scheduled (attempt {Attempt}) in {DelayMs} ms.", attempt, (int)delay.TotalMilliseconds);
+        }
+    }
 
-    public void OnReauthRequested(string? reason) =>
-        _logger.LogInformation("Gateway requested reauth ({Reason}); reconnecting with a freshly-read token.", reason ?? "no reason");
+    public void OnReauthRequested(string? reason)
+    {
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Gateway requested reauth ({Reason}); reconnecting with a freshly-read token.", reason ?? "no reason");
+        }
+    }
 
-    public void OnServerClose(string? reason) =>
-        _logger.LogInformation("Gateway closed the session ({Reason}).", reason ?? "no reason");
+    public void OnServerClose(string? reason)
+    {
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Gateway closed the session ({Reason}).", reason ?? "no reason");
+        }
+    }
 }

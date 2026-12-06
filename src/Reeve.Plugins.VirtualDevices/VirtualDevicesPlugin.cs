@@ -104,8 +104,11 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
                 !message.Metadata.TryGetValue(VirtualDevicesSessionContract.DiscoveryMetadataKey, out var rawValue) ||
                 rawValue is null)
             {
-                logger.LogDebug("VirtualDevices plugin: discovery frame missing '{Key}' metadata; skipping.",
-                    VirtualDevicesSessionContract.DiscoveryMetadataKey);
+                if (logger.IsEnabled(LogLevel.Debug))
+                {
+                    logger.LogDebug("VirtualDevices plugin: discovery frame missing '{Key}' metadata; skipping.",
+                        VirtualDevicesSessionContract.DiscoveryMetadataKey);
+                }
                 return;
             }
 

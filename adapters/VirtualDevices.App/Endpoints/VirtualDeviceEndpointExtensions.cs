@@ -136,7 +136,10 @@ public static class VirtualDeviceEndpointExtensions
         ILogger<VirtualDeviceStore> logger,
         CancellationToken cancellationToken)
     {
-        logger.LogDebug("VirtualDevices API RecordDeviceCommand: sourceId={SourceId}, command={Command}, payload={Payload}", sourceId, request.CommandName, request.PayloadJson?.GetRawText());
+        if (logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.LogDebug("VirtualDevices API RecordDeviceCommand: sourceId={SourceId}, command={Command}, payload={Payload}", sourceId, request.CommandName, request.PayloadJson?.GetRawText());
+        }
         if (!store.RecordCommand(sourceId, request, out var device))
         {
             logger.LogWarning("VirtualDevices API RecordDeviceCommand: device not found for {SourceId}", sourceId);
