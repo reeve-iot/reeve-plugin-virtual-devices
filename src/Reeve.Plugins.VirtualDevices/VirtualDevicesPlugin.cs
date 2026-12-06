@@ -58,6 +58,7 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
         {
             return Task.CompletedTask;
         }
+        Interlocked.Exchange(ref _stop, new CancellationTokenSource()).Dispose();
         _started = true;
 
         _commandSender = hostServices.TryGet<IWorkloadCommandSender>();
@@ -69,7 +70,6 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
             return Task.CompletedTask;
         }
 
-        _stop = new CancellationTokenSource();
         StartOwnershipRefresh();
         return Task.CompletedTask;
     }
