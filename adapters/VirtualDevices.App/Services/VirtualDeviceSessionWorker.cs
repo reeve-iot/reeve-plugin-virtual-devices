@@ -266,7 +266,7 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
         return new DeviceStateMessage(sourceId, BuildTelemetry(state, online), Timestamp: timestamp);
     }
 
-    private static IDictionary<string, object> BuildTelemetry(JsonElement state, bool online)
+    private static Dictionary<string, object> BuildTelemetry(JsonElement state, bool online)
     {
         var telemetry = new Dictionary<string, object>(StringComparer.Ordinal);
         if (state.ValueKind == JsonValueKind.Object)

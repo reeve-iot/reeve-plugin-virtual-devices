@@ -26,7 +26,8 @@ public sealed class SessionWorkerGatewayTests
         h.Gateway.Recorder.LastHello!.SpecHash.Should().Be(h.SpecHash);
 
         await AsyncWait.UntilAsync(() => h.Gateway.Recorder.Snapshots().Count >= 1, "a snapshot must be pushed on connect");
-        var snapshot = h.Gateway.Recorder.Snapshots().Last();
+        var snapshots = h.Gateway.Recorder.Snapshots();
+        var snapshot = snapshots[^1];
         var expectedIds = h.Store.GetAll().Select(d => d.SourceId).ToHashSet(StringComparer.Ordinal);
         snapshot.Devices.Select(d => d.ExternalId).Should().BeEquivalentTo(expectedIds);
         snapshot.States.Select(s => s.ExternalId).Should().BeEquivalentTo(expectedIds);

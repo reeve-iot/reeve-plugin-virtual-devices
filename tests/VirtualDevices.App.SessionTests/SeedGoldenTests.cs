@@ -7,6 +7,8 @@ namespace VirtualDevices.App.SessionTests;
 
 public sealed class SeedGoldenTests
 {
+    private static readonly JsonSerializerOptions IndentedOptions = new() { WriteIndented = true };
+
     [Fact]
     public void Create_MatchesTheDeterminismGolden()
     {
@@ -37,7 +39,7 @@ public sealed class SeedGoldenTests
             Features = d.Features?.GetRawText()
         }).ToArray();
 
-        return JsonSerializer.Serialize(norm, new JsonSerializerOptions { WriteIndented = true });
+        return JsonSerializer.Serialize(norm, IndentedOptions);
     }
 
     private static string ReadGolden()

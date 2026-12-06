@@ -111,8 +111,10 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
         }
     }
 
+    private static readonly string[] AssemblySections = { "runtime", "native" };
+
     private static bool OwnsSharedAssembly(Obj library, HashSet<string> shared) =>
-        new[] { "runtime", "native" }
+        AssemblySections
             .Select(section => library.Get(section) as Obj)
             .Where(files => files != null)
             .SelectMany(files => files!.Keys)
@@ -262,7 +264,7 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
             }
         }
 
-        private object? Literal()
+        private string Literal()
         {
             var start = _position;
             while (_position < _text.Length && ",]} \t\r\n".IndexOf(_text[_position]) < 0)

@@ -66,7 +66,7 @@ public static class VirtualDeviceStateParser
     }
 
 
-    private static CanonicalDevice ParseLight(
+    private static LightDevice ParseLight(
         DiscoveredLightDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var builder = CanonicalDeviceBuilder.Light(id, sourceId, friendlyName).Online(online).LastUpdated(ts);
@@ -118,7 +118,7 @@ public static class VirtualDeviceStateParser
         return builder.AddUnmapped(MapUnmapped(d.UnmappedProperties, p)).Build();
     }
 
-    private static CanonicalDevice ParseSwitch(
+    private static SwitchDevice ParseSwitch(
         DiscoveredSwitchDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var channels = d.Channels
@@ -136,7 +136,7 @@ public static class VirtualDeviceStateParser
             IndicatorMode: d.IndicatorMode is { } indicator ? p.GetString(indicator.StateKey) : null);
     }
 
-    private static CanonicalDevice ParseOutlet(
+    private static OutletDevice ParseOutlet(
         DiscoveredOutletDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var builder = CanonicalDeviceBuilder.Outlet(id, sourceId, friendlyName).Online(online).LastUpdated(ts);
@@ -164,7 +164,7 @@ public static class VirtualDeviceStateParser
         return builder.AddUnmapped(MapUnmapped(d.UnmappedProperties, p)).Build();
     }
 
-    private static CanonicalDevice ParseSensor(
+    private static SensorDevice ParseSensor(
         DiscoveredSensorDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         return new SensorDevice(
@@ -201,7 +201,7 @@ public static class VirtualDeviceStateParser
             GasDetected: d.GasDetected is { } gas ? p.GetToggle(gas.StateKey) : null);
     }
 
-    private static CanonicalDevice ParseClimate(
+    private static ClimateDevice ParseClimate(
         DiscoveredClimateDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var builder = CanonicalDeviceBuilder.Climate(id, sourceId, friendlyName).Online(online).LastUpdated(ts);
@@ -237,7 +237,7 @@ public static class VirtualDeviceStateParser
         return builder.AddUnmapped(MapUnmapped(d.UnmappedProperties, p)).Build();
     }
 
-    private static CanonicalDevice ParseCover(
+    private static CoverDevice ParseCover(
         DiscoveredCoverDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var position = p.GetInt(d.Position.StateKey) ?? 0;
@@ -257,7 +257,7 @@ public static class VirtualDeviceStateParser
             DeviceClass: deviceClass);
     }
 
-    private static CanonicalDevice ParseLock(
+    private static LockDevice ParseLock(
         DiscoveredLockDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var raw = p.GetString(d.LockState.StateKey);
@@ -273,7 +273,7 @@ public static class VirtualDeviceStateParser
             ChangedBy: changedBy);
     }
 
-    private static CanonicalDevice ParseFan(
+    private static FanDevice ParseFan(
         DiscoveredFanDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var isOn = p.GetToggle(d.State.StateKey) ?? false;
@@ -293,7 +293,7 @@ public static class VirtualDeviceStateParser
             Direction: direction);
     }
 
-    private static CanonicalDevice ParseSmokeCo(
+    private static SmokeCoDetectorDevice ParseSmokeCo(
         DiscoveredSmokeCoDetectorDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var smoke = d.Smoke is { } sm ? p.GetToggle(sm.StateKey) : null;
@@ -318,7 +318,7 @@ public static class VirtualDeviceStateParser
             AlarmState: d.AlarmState is { } alarm ? p.GetMapped(alarm.StateKey, DetectorAlarmStateMap) : null);
     }
 
-    private static CanonicalDevice ParseGasDetector(
+    private static GasDetectorDevice ParseGasDetector(
         DiscoveredGasDetectorDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         return new GasDetectorDevice(id, sourceId, friendlyName, online, ts,
@@ -335,7 +335,7 @@ public static class VirtualDeviceStateParser
             AlarmState: d.AlarmState is { } alarm ? p.GetMapped(alarm.StateKey, DetectorAlarmStateMap) : null);
     }
 
-    private static CanonicalDevice ParseValve(
+    private static ValveDevice ParseValve(
         DiscoveredValveDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var isOpen = p.GetToggle(d.IsOpen.StateKey) ?? false;
@@ -349,7 +349,7 @@ public static class VirtualDeviceStateParser
             MapUnmappedOrNull(d.UnmappedProperties, p));
     }
 
-    private static CanonicalDevice ParseSiren(
+    private static SirenDevice ParseSiren(
         DiscoveredSirenDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var isOn = p.GetToggle(d.IsOn.StateKey) ?? false;
@@ -367,7 +367,7 @@ public static class VirtualDeviceStateParser
             Strobe: strobe);
     }
 
-    private static CanonicalDevice ParseHumidifier(
+    private static HumidifierDevice ParseHumidifier(
         DiscoveredHumidifierDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var isOn = p.GetToggle(d.IsOn.StateKey) ?? false;
@@ -384,7 +384,7 @@ public static class VirtualDeviceStateParser
             MapUnmappedOrNull(d.UnmappedProperties, p));
     }
 
-    private static CanonicalDevice ParseVacuum(
+    private static VacuumDevice ParseVacuum(
         DiscoveredVacuumDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var activity = d.Activity is { } a ? p.GetMapped(a.StateKey, VacuumActivityMap) : null;
@@ -400,7 +400,7 @@ public static class VirtualDeviceStateParser
         };
     }
 
-    private static IReadOnlyList<string>? ReadAreaTokens(VendorPayload p, DiscoveredTokenSetFeature areas)
+    private static string[]? ReadAreaTokens(VendorPayload p, DiscoveredTokenSetFeature areas)
     {
         if (!p.TryGet(areas.StateKey, out var element) || element.ValueKind != JsonValueKind.Array)
         {
@@ -413,7 +413,7 @@ public static class VirtualDeviceStateParser
             .ToArray();
     }
 
-    private static CanonicalDevice ParseCamera(
+    private static CameraDevice ParseCamera(
         DiscoveredCameraDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts) =>
         new CameraDevice(id, sourceId, friendlyName, online, ts,
             StreamState: d.StreamState is { } stream ? p.GetMapped(stream.StateKey, VirtualDevicesCanonicalMaps.CameraStreamState) : null,
@@ -427,7 +427,7 @@ public static class VirtualDeviceStateParser
             PtzPreset: d.PtzPreset is { } preset ? p.GetString(preset.StateKey) : null,
             UnmappedProperties: MapUnmappedOrNull(d.UnmappedProperties, p));
 
-    private static CanonicalDevice ParseAlarmControlPanel(
+    private static AlarmControlPanelDevice ParseAlarmControlPanel(
         DiscoveredAlarmControlPanelDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var raw = p.GetString(d.State.StateKey);
@@ -438,7 +438,7 @@ public static class VirtualDeviceStateParser
             MapUnmappedOrNull(d.UnmappedProperties, p));
     }
 
-    private static CanonicalDevice ParseWaterHeater(
+    private static WaterHeaterDevice ParseWaterHeater(
         DiscoveredWaterHeaterDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var isOn = p.GetToggle(d.IsOn.StateKey) ?? false;
@@ -452,7 +452,7 @@ public static class VirtualDeviceStateParser
             MapUnmappedOrNull(d.UnmappedProperties, p));
     }
 
-    private static CanonicalDevice ParseMediaPlayer(
+    private static MediaPlayerDevice ParseMediaPlayer(
         DiscoveredMediaPlayerDevice d, Guid id, string sourceId, string friendlyName, VendorPayload p, bool online, DateTimeOffset? ts)
     {
         var state = d.State is { } st ? p.GetMapped(st.StateKey, MediaPlayerStateMap) : null;
@@ -475,11 +475,11 @@ public static class VirtualDeviceStateParser
 
     private static byte ClampByte(int value) => (byte)Math.Clamp(value, 0, 255);
 
-    private static IReadOnlyList<CanonicalUnmappedProperty> MapUnmapped(
+    private static List<CanonicalUnmappedProperty> MapUnmapped(
         IReadOnlyCollection<DiscoveredUnmappedProperty>? properties, VendorPayload p) =>
         MapUnmappedOrNull(properties, p) ?? [];
 
-    private static IReadOnlyList<CanonicalUnmappedProperty>? MapUnmappedOrNull(
+    private static List<CanonicalUnmappedProperty>? MapUnmappedOrNull(
         IReadOnlyCollection<DiscoveredUnmappedProperty>? properties, VendorPayload p)
     {
         if (properties is null || properties.Count == 0)
