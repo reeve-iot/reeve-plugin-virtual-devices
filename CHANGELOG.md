@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 The plugin and the simulator image are released together under one version.
 
-## [1.1.1] - 2026-12-05
+## [1.1.1] - 2026-12-06
 
 Built against the Reeve 1.1.0 SDK. It needs Reeve 1.1.0 or later.
 
