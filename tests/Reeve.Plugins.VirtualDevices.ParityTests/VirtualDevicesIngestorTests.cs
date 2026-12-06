@@ -36,7 +36,7 @@ public sealed class VirtualDevicesIngestorTests
         var stateChange = sink.CanonicalStateChanges.Should().ContainSingle().Subject;
         stateChange.DeviceSourceId.Should().Be("virtual-light-1");
         var light = stateChange.State.Should().BeOfType<CanonicalNs.LightDevice>().Subject;
-        light.IsOn.Should().BeTrue("the embedded state {on:true} drove the pushed canonical light");
+        light.IsOn.Should().BeTrue("the embedded state {{on:true}} drove the pushed canonical light");
         light.Brightness.Should().Be(70);
 
         sink.AvailabilityChanges.Should().BeEmpty("a discovery frame without online:false reports no availability");

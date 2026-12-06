@@ -231,7 +231,7 @@ public sealed class VirtualDeviceStore
         }
     }
 
-    private VirtualDeviceDto Build(
+    private static VirtualDeviceDto Build(
         string sourceId,
         VirtualDeviceUpsertRequest request,
         DateTimeOffset createdAtUtc,

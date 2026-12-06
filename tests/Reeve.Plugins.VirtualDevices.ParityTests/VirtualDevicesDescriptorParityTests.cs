@@ -86,7 +86,7 @@ public sealed class VirtualDevicesDescriptorParityTests
         mode.Kind.Should().Be(CapabilityKind.Enum);
         mode.AllowedTokens.Should().Equal(
             new[] { "system_off", "heat", "cool", "auto" },
-            "the adapter's vendor domain {off,heat,cool,auto} maps to canonical, off→system_off (catalog order)");
+            "the adapter's vendor domain {{off,heat,cool,auto}} maps to canonical, off→system_off (catalog order)");
         mode.AllowedTokens.Should().NotBeEquivalentTo(
             CanonicalCapabilityCatalog.Climate.Single(d => d.Key == "climate.mode").AllowedTokens,
             "VirtualDevices climate must NOT over-declare the full catalog mode set (it has no dry/fan_only)");
@@ -103,7 +103,7 @@ public sealed class VirtualDevicesDescriptorParityTests
             "the adapter's running_state domain is already canonical (identity), narrowed to those three");
         Cap(descriptor, "climate.preset").AllowedTokens.Should().Equal(
             new[] { "comfort", "eco", "away", "boost", "manual" },
-            "the adapter's preset domain {manual,comfort,eco,away,boost} narrows to the catalog set (catalog order)");
+            "the adapter's preset domain {{manual,comfort,eco,away,boost}} narrows to the catalog set (catalog order)");
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class VirtualDevicesDescriptorParityTests
         var state = Cap(descriptor, "cover.state");
         state.AllowedTokens.Should().Equal(
             new[] { "open", "close", "stop" },
-            "the adapter's {OPEN,CLOSE,STOP} maps to the lowercase canonical tokens (catalog order)");
+            "the adapter's {{OPEN,CLOSE,STOP}} maps to the lowercase canonical tokens (catalog order)");
         state.AllowedTokens.Should().NotContain("OPEN", "an UPPERCASE vendor token must never leak into the descriptor");
     }
 
@@ -192,7 +192,7 @@ public sealed class VirtualDevicesDescriptorParityTests
         var lockState = Cap(descriptor, "lock.lockState");
         lockState.AllowedTokens.Should().Equal(
             new[] { "locked", "unlocked", "jammed" },
-            "the adapter's {LOCKED,UNLOCKED,JAMMED} maps to canonical; it has no 'unknown' in its domain");
+            "the adapter's {{LOCKED,UNLOCKED,JAMMED}} maps to canonical; it has no 'unknown' in its domain");
         lockState.AllowedTokens.Should().NotContain(
             "unknown", "the catalog has 'unknown' but the adapter does not advertise it — narrowed away");
     }
@@ -386,7 +386,7 @@ public sealed class VirtualDevicesDescriptorParityTests
         powerOn.Kind.Should().Be(CapabilityKind.Enum);
         powerOn.AllowedTokens.Should().Equal(
             new[] { "stay_off", "turn_on", "previous" },
-            "the adapter's {off,on,previous} domain maps to canonical powerOnBehavior tokens");
+            "the adapter's {{off,on,previous}} domain maps to canonical powerOnBehavior tokens");
     }
 
     [Fact]
@@ -418,7 +418,7 @@ public sealed class VirtualDevicesDescriptorParityTests
 
         Cap(descriptor, "climate.mode").AllowedTokens.Should().Equal(
             new[] { "system_off", "heat", "auto" },
-            "the TRV's Features-narrowed {off,heat,auto} domain maps to canonical (no cool)");
+            "the TRV's Features-narrowed {{off,heat,auto}} domain maps to canonical (no cool)");
         Cap(descriptor, "climate.childLock").Kind.Should().Be(CapabilityKind.Enum);
         Cap(descriptor, "climate.workdaysSchedule").Kind.Should().Be(CapabilityKind.Text);
     }

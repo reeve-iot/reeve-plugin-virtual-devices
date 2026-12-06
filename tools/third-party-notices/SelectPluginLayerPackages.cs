@@ -23,7 +23,7 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
 
     public override bool Execute()
     {
-        var shared = new HashSet<string>(HostSharedAssemblies.Select(n => n.Trim()).Where(n => n.Length > 0 && !n.StartsWith("#", StringComparison.Ordinal)), StringComparer.OrdinalIgnoreCase);
+        var shared = new HashSet<string>(HostSharedAssemblies.Select(n => n.Trim()).Where(n => n.Length > 0 && !n.StartsWith('#')), StringComparer.OrdinalIgnoreCase);
         if (shared.Count == 0)
         {
             return Fail("the host-shared assembly list is empty, so the packages the plugin layer keeps cannot be told apart from those pack strips.");
@@ -50,10 +50,7 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
         foreach (var key in target.Keys)
         {
             var name = NameOf(key);
-            if (!keysByName.ContainsKey(name))
-            {
-                keysByName.Add(name, key);
-            }
+            keysByName.TryAdd(name, key);
         }
 
         var barriers = new HashSet<string>(target.Keys.Where(key => target.Get(key) is Obj library && OwnsSharedAssembly(library, shared)), StringComparer.Ordinal);
@@ -111,8 +108,10 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
         }
     }
 
+    private static readonly string[] AssemblySections = { "runtime", "native" };
+
     private static bool OwnsSharedAssembly(Obj library, HashSet<string> shared) =>
-        new[] { "runtime", "native" }
+        AssemblySections
             .Select(section => library.Get(section) as Obj)
             .Where(files => files != null)
             .SelectMany(files => files!.Keys)
@@ -262,7 +261,7 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
             }
         }
 
-        private object? Literal()
+        private string Literal()
         {
             var start = _position;
             while (_position < _text.Length && ",]} \t\r\n".IndexOf(_text[_position]) < 0)

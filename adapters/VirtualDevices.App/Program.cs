@@ -61,7 +61,7 @@ if (IsTruthy(builder.Configuration["VIRTUAL_DEVICES_SEED_ON_START"]))
     store.Import(VirtualDeviceSeeds.Create(), replaceExisting: false);
 }
 
-app.Run();
+await app.RunAsync();
 
 static bool IsTruthy(string? value) =>
     bool.TryParse(value, out var parsed) ? parsed : value is "1";

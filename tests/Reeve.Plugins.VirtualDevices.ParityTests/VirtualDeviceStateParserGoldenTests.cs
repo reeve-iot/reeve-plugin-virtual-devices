@@ -204,7 +204,7 @@ public class VirtualDeviceStateParserGoldenTests
 
         result.Channels.Single().IsOn.Should().BeFalse(
             "the switch on/off is keyed on \"state\", not \"on\" — an `on`-keyed boolean is not the switch state " +
-            "and must not flip the canonical channel (the simulator emits {\"state\":…})");
+            "and must not flip the canonical channel (the simulator emits {{\"state\":…}})");
         result.UnmappedProperties.Should().ContainSingle(u => u.Key == "on",
             "the stray `on` key is surfaced verbatim as an unmapped property, never silently consumed as on/off");
     }

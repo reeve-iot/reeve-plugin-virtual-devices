@@ -291,7 +291,7 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
         _commandSender ?? throw new InvalidOperationException(
             "No workload-command channel (missing 'workloads.command' grant): the command cannot reach the simulator.");
 
-    private async Task SendAdapterSetAsync(IWorkloadCommandSender sender, AdapterCommand cmd, CancellationToken ct)
+    private static async Task SendAdapterSetAsync(IWorkloadCommandSender sender, AdapterCommand cmd, CancellationToken ct)
     {
         var result = await sender.SendAdapterCommandAndAwaitAsync(SimulatorWorkloadId, cmd, CommandReplyTimeout, ct);
 

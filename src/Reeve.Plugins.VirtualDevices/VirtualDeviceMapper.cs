@@ -409,7 +409,7 @@ internal static class VirtualDeviceMapper
 
     internal const int MaxVacuumAreas = 256;
 
-    private static IReadOnlyList<CapabilityOption> VacuumAreas(VirtualDeviceDto device)
+    private static List<CapabilityOption> VacuumAreas(VirtualDeviceDto device)
     {
         if (!TryGetFeature(device.Features, "areas", out var areas) || areas.ValueKind != JsonValueKind.Array)
         {
@@ -433,7 +433,7 @@ internal static class VirtualDeviceMapper
 
             var name = area.TryGetProperty("name", out var label) && label.ValueKind == JsonValueKind.String ? label.GetString()?.Trim() : null;
             var token = string.IsNullOrEmpty(name) ? $"Area {number}" : name;
-            if (!tokens.Add(token) | !ids.Add(number))
+            if (!tokens.Add(token) || !ids.Add(number))
             {
                 throw new InvalidOperationException($"Vacuum '{device.SourceId}': area '{token}' (id {number}) repeats a name or an id.");
             }
@@ -444,7 +444,7 @@ internal static class VirtualDeviceMapper
         return options;
     }
 
-    private static IReadOnlyCollection<DiscoveredSwitchChannel> Channels(VirtualDeviceDto device)
+    private static List<DiscoveredSwitchChannel> Channels(VirtualDeviceDto device)
     {
         var labels = ReadChannelLabels(device.Features);
         var keepBlank = ReadFeatureBool(device.Features, "channels", "unlabelled") == true;
@@ -594,7 +594,7 @@ internal static class VirtualDeviceMapper
         return features.Value.TryGetProperty(featureName, out feature);
     }
 
-    private static IReadOnlyCollection<DiscoveredUnmappedProperty> Unmapped(VirtualDeviceDto device)
+    private static List<DiscoveredUnmappedProperty> Unmapped(VirtualDeviceDto device)
     {
         if (device.State.ValueKind != JsonValueKind.Object)
         {
