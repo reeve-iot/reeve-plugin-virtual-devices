@@ -10,7 +10,7 @@ Built against the Reeve 1.1.0 SDK. It needs Reeve 1.1.0 or later.
 
 ### Changed
 
-- The release is packed with `reeve-plugindev` 1.3.0-alpha.1, and its manifest carries the `declared` section the
+- The release is packed with `reeve-plugindev` 1.3.0, and its manifest carries the `declared` section the
   Reeve 1.3.0 platform requires to register a native plugin.
 
 ## [1.1.0] - 2026-12-01
