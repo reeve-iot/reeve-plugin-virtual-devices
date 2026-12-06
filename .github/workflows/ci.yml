@@ -57,9 +57,9 @@ jobs:
           /d:sonar.coverage.exclusions="tests/**"
           /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml"
       - run: dotnet build ReevePluginVirtualDevices.slnx -c Release
-      - run: dotnet test tests/Reeve.Plugins.VirtualDevices.ParityTests -c Release --no-build --collect "XPlat Code Coverage;Format=opencover"
-      - run: dotnet test tests/Reeve.Plugins.VirtualDevices.Tests -c Release --no-build --collect "XPlat Code Coverage;Format=opencover"
-      - run: dotnet test tests/VirtualDevices.App.SessionTests -c Release --no-build --collect "XPlat Code Coverage;Format=opencover"
+      - run: dotnet test tests/Reeve.Plugins.VirtualDevices.ParityTests -c Release --no-build ${{ matrix.arch == 'amd64' && '--collect "XPlat Code Coverage;Format=opencover"' || '' }}
+      - run: dotnet test tests/Reeve.Plugins.VirtualDevices.Tests -c Release --no-build ${{ matrix.arch == 'amd64' && '--collect "XPlat Code Coverage;Format=opencover"' || '' }}
+      - run: dotnet test tests/VirtualDevices.App.SessionTests -c Release --no-build ${{ matrix.arch == 'amd64' && '--collect "XPlat Code Coverage;Format=opencover"' || '' }}
       - if: ${{ success() && env.SONAR_TOKEN != '' && github.ref_type != 'tag' && matrix.arch == 'amd64' }}
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
       - name: Test the OS package notices generator
