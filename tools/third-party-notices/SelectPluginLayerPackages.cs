@@ -23,7 +23,7 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
 
     public override bool Execute()
     {
-        var shared = new HashSet<string>(HostSharedAssemblies.Select(n => n.Trim()).Where(n => n.Length > 0 && !n.StartsWith('#')), StringComparer.OrdinalIgnoreCase);
+        var shared = new HashSet<string>(HostSharedAssemblies.Select(n => n.Trim()).Where(n => n.Length > 0 && !n.StartsWith("#", StringComparison.Ordinal)), StringComparer.OrdinalIgnoreCase);
         if (shared.Count == 0)
         {
             return Fail("the host-shared assembly list is empty, so the packages the plugin layer keeps cannot be told apart from those pack strips.");
@@ -50,7 +50,10 @@ public sealed class ReeveSelectPluginLayerPackages : Microsoft.Build.Utilities.T
         foreach (var key in target.Keys)
         {
             var name = NameOf(key);
-            keysByName.TryAdd(name, key);
+            if (!keysByName.ContainsKey(name))
+            {
+                keysByName.Add(name, key);
+            }
         }
 
         var barriers = new HashSet<string>(target.Keys.Where(key => target.Get(key) is Obj library && OwnsSharedAssembly(library, shared)), StringComparer.Ordinal);
