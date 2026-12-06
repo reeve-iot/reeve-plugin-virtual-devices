@@ -40,8 +40,9 @@ from `Reeve.Adapters.Protocol.MockGateway`.
   plugin's `AssemblyName`, the workload id `simulator` (the plugin's `SimulatorWorkloadId`) and port `5179` (the
   simulator's default `Urls` and the plugin's `SimulatorPort`).
 - Canonical tokens from the SDK are compiled into the plugin. When you move `ReeveSdkVersion`, set
-  `minBackendVersion` in `reeve-plugin.json` and `PLUGINDEV_VERSION` in the workflows to the same version, and release
-  again.
+  `minBackendVersion` in `reeve-plugin.json` to the same version, and release again. `PLUGINDEV_VERSION` in the
+  workflows moves on its own, with the `Reeve.PluginDev` release the plugin is packed with: `pack` writes the
+  manifest's `declared` section, which Reeve 1.3.0 and later require.
 - `<EnableDynamicLoading>true</EnableDynamicLoading>` stays on the plugin project. Without it the build emits no
   `.deps.json` and Reeve cannot resolve the plugin's dependencies.
 
