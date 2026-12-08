@@ -4,8 +4,8 @@ Virtual Devices is a test and demo tool. Do not install it on a home you rely on
 
 ## Requirements
 
-- Reeve 1.1.0 or later. Reeve refuses to install a release whose `minBackendVersion` is above its own version, unless
-  the operator has set compatibility enforcement to `Warn`.
+- A Reeve host with Reeve SDK 1.4.0 support. Reeve refuses to install a release whose `minSdkVersion` is above its own
+  SDK version or in another major version, unless the operator has set compatibility enforcement to `Warn`.
 - A workload provider on the Reeve backend (Docker or Kubernetes) that can run a `linux/amd64` or `linux/arm64`
   container and apply `privileges.fsGroup`. Installing the plugin asks the operator to approve that privilege.
 - Access to `ghcr.io`: the backend pulls the plugin artifact and the workload provider pulls the simulator image.
@@ -195,7 +195,7 @@ in Reeve as well. The web UI's Delete button says so.
 ## Upgrade
 
 Install the new plugin version. Reeve replaces the plugin and redeploys the simulator at the new image digest, and the
-`data` volume is kept. When a release raises `minBackendVersion`, upgrade Reeve first.
+`data` volume is kept. When a release raises `minSdkVersion`, upgrade Reeve first.
 
 ## Backup
 

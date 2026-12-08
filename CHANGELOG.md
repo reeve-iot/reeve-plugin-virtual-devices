@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 The plugin and the simulator image are released together under one version.
 
+## [1.2.0] - 2026-12-08
+
+Built on Reeve SDK 1.4.0 and packed with `reeve-plugindev` 1.4.0. It needs a Reeve host with SDK 1.4.0 support.
+
+### Changed
+
+- The manifest declares `minSdkVersion` 1.4.0 in place of `minBackendVersion`.
+- The release is signed with the new ML-DSA-65 publisher key, which a host that adopts SDK 1.4.0 verifies in place of
+  the previous Ed25519 key.
+- The Release workflow refuses a packed manifest whose `minSdkVersion` differs from the committed one.
+
 ## [1.1.1] - 2026-12-06
 
 Built against the Reeve 1.1.0 SDK. It needs Reeve 1.1.0 or later.
@@ -73,6 +84,7 @@ First release, built against the Reeve 1.0.0 SDK. It needs Reeve 1.0.0 or later.
 - A web UI and REST API for creating, changing and scripting devices of every canonical type, including cameras that
   serve a still image.
 
+[1.2.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.2.0
 [1.1.1]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.1.1
 [1.1.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.1.0
 [1.0.1]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.0.1
