@@ -67,7 +67,7 @@ them when the plugin's mapping tables load, and a value Reeve does not accept ta
 plugin's health can still read as healthy.
 
 Fix: install the plugin release built for your Reeve version. To build one yourself, set `ReeveSdkVersion` in
-`Directory.Build.props` and `minBackendVersion` in `reeve-plugin.json` to your
+`Directory.Build.props` and `minSdkVersion` in `reeve-plugin.json` to your
 Reeve version, and release.
 
 ### A device shows old data after the simulator restarts

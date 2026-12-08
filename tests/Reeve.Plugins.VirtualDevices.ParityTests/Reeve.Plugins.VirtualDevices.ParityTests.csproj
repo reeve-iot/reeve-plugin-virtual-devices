@@ -22,7 +22,7 @@
     <PackageReference Include="Reeve.Contracts" Version="$(ReeveSdkVersion)" />
     <PackageReference Include="Reeve.PluginAbstractions" Version="$(ReeveSdkVersion)" />
     <PackageReference Include="Reeve.PluginAuthoring" Version="$(ReeveSdkVersion)" />
-    <PackageReference Include="Reeve.PluginAuthoring.TestKit" Version="$(ReeveTestKitVersion)" />
+    <PackageReference Include="Reeve.PluginAuthoring.TestKit" Version="$(ReeveSdkVersion)" />
   </ItemGroup>
 
 </Project>
