@@ -228,38 +228,9 @@ internal static class VirtualDeviceMapper
                 PresetMode: OptOpenEnum(device, "preset_mode", "Preset", true, FanPresetModes),
                 Direction: OptEnum(device, "direction", "Direction", true, ["forward", "reverse"], VirtualDevicesCanonicalMaps.FanDirection)),
 
-            "smokecodetector" or "smokedetector" or "carbonmonoxidedetector" => new DiscoveredSmokeCoDetectorDevice(
-                device.SourceId,
-                device.FriendlyName,
-                sourceTopic,
-                OptToggle(device, "smoke", "Smoke Detected", false),
-                OptToggle(device, "carbon_monoxide", "CO Detected", false),
-                OptNumeric(device, "co_ppm", "CO PPM", false, 0, null, 1, "ppm"),
-                OptToggle(device, TestModeKey, "Test Mode", true),
-                OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
-                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
-                Unmapped(device),
-                EndOfLife: OptToggle(device, EndOfLifeKey, "End Of Life", false),
-                FaultDetected: OptToggle(device, FaultKey, "Fault Detected", false),
-                Muted: OptToggle(device, MutedKey, "Muted", true),
-                Sensitivity: OptEnum(device, SensitivityKey, "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
-                AlarmState: OptEnum(device, AlarmStateKey, "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState)),
+            "smokecodetector" or "smokedetector" or "carbonmonoxidedetector" => SmokeCoDetector(device, sourceTopic),
 
-            "gasdetector" => new DiscoveredGasDetectorDevice(
-                device.SourceId,
-                device.FriendlyName,
-                sourceTopic,
-                OptToggle(device, "gas", "Gas Detected", false),
-                OptNumeric(device, "gas_concentration", "Gas Concentration", false, 0, null, 1, "ppm"),
-                OptToggle(device, TestModeKey, "Test Mode", true),
-                OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
-                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
-                Unmapped(device),
-                EndOfLife: OptToggle(device, EndOfLifeKey, "End Of Life", false),
-                FaultDetected: OptToggle(device, FaultKey, "Fault Detected", false),
-                Muted: OptToggle(device, MutedKey, "Muted", true),
-                Sensitivity: OptEnum(device, SensitivityKey, "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
-                AlarmState: OptEnum(device, AlarmStateKey, "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState)),
+            "gasdetector" => GasDetector(device, sourceTopic),
 
             "valve" => new DiscoveredValveDevice(
                 device.SourceId,
@@ -403,6 +374,70 @@ internal static class VirtualDeviceMapper
 
     private static bool StateHas(JsonElement state, string key) =>
         state.ValueKind == JsonValueKind.Object && state.TryGetProperty(key, out _);
+
+    private static DiscoveredSmokeCoDetectorDevice SmokeCoDetector(VirtualDeviceDto device, string sourceTopic)
+    {
+        var detector = ReadDetector(device);
+        return new DiscoveredSmokeCoDetectorDevice(
+            device.SourceId,
+            device.FriendlyName,
+            sourceTopic,
+            OptToggle(device, "smoke", "Smoke Detected", false),
+            OptToggle(device, "carbon_monoxide", "CO Detected", false),
+            OptNumeric(device, "co_ppm", "CO PPM", false, 0, null, 1, "ppm"),
+            detector.TestMode,
+            detector.BatteryLevel,
+            detector.BatteryLow,
+            detector.UnmappedProperties,
+            EndOfLife: detector.EndOfLife,
+            FaultDetected: detector.FaultDetected,
+            Muted: detector.Muted,
+            Sensitivity: detector.Sensitivity,
+            AlarmState: detector.AlarmState);
+    }
+
+    private static DiscoveredGasDetectorDevice GasDetector(VirtualDeviceDto device, string sourceTopic)
+    {
+        var detector = ReadDetector(device);
+        return new DiscoveredGasDetectorDevice(
+            device.SourceId,
+            device.FriendlyName,
+            sourceTopic,
+            OptToggle(device, "gas", "Gas Detected", false),
+            OptNumeric(device, "gas_concentration", "Gas Concentration", false, 0, null, 1, "ppm"),
+            detector.TestMode,
+            detector.BatteryLevel,
+            detector.BatteryLow,
+            detector.UnmappedProperties,
+            EndOfLife: detector.EndOfLife,
+            FaultDetected: detector.FaultDetected,
+            Muted: detector.Muted,
+            Sensitivity: detector.Sensitivity,
+            AlarmState: detector.AlarmState);
+    }
+
+    private static DetectorFeatures ReadDetector(VirtualDeviceDto device) =>
+        new(
+            OptToggle(device, TestModeKey, "Test Mode", true),
+            OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
+            OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
+            Unmapped(device),
+            OptToggle(device, EndOfLifeKey, "End Of Life", false),
+            OptToggle(device, FaultKey, "Fault Detected", false),
+            OptToggle(device, MutedKey, "Muted", true),
+            OptEnum(device, SensitivityKey, "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
+            OptEnum(device, AlarmStateKey, "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState));
+
+    private sealed record DetectorFeatures(
+        DiscoveredToggleFeature? TestMode,
+        DiscoveredNumericFeature? BatteryLevel,
+        DiscoveredToggleFeature? BatteryLow,
+        List<DiscoveredUnmappedProperty> UnmappedProperties,
+        DiscoveredToggleFeature? EndOfLife,
+        DiscoveredToggleFeature? FaultDetected,
+        DiscoveredToggleFeature? Muted,
+        DiscoveredEnumFeature? Sensitivity,
+        DiscoveredEnumFeature? AlarmState);
 
     private static DiscoveredToggleFeature? OptToggle(VirtualDeviceDto device, string key, string displayName, bool controllable) =>
         IsPresent(device, key) ? Toggle(device.Features, key, displayName, controllable) : null;
