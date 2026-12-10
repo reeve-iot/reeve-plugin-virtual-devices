@@ -4,7 +4,7 @@ namespace VirtualDevices.App.Services;
 
 public static class CameraStill
 {
-    public static readonly byte[] Bytes = Load();
+    public static ReadOnlyMemory<byte> Bytes { get; } = Load();
 
     private static byte[] Load()
     {
