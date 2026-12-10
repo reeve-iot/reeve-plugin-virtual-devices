@@ -7,8 +7,12 @@ namespace VirtualDevices.App.Services;
 
 public sealed class VirtualDeviceStore
 {
+    private const string StateKey = "state";
+    private const string PositionKey = "position";
+    private const string BatteryKey = "battery";
+
     private readonly ConcurrentDictionary<string, VirtualDeviceDto> devices = new(StringComparer.OrdinalIgnoreCase);
-    private readonly object gate = new();
+    private readonly Lock gate = new();
 
     public IReadOnlyCollection<VirtualDeviceDto> GetAll() =>
         devices.Values.OrderBy(d => d.SourceId, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -272,7 +276,7 @@ public sealed class VirtualDeviceStore
     private static JsonElement? WithChannelLabelsFromState(JsonElement? features, JsonElement state)
     {
         var count = 0;
-        if (state.ValueKind == JsonValueKind.Object && state.TryGetProperty("state", out _))
+        if (state.ValueKind == JsonValueKind.Object && state.TryGetProperty(StateKey, out _))
         {
             count = 1;
             while (state.TryGetProperty($"state_l{count + 1}", out _)) count++;
@@ -326,9 +330,9 @@ public sealed class VirtualDeviceStore
             return merged;
         }
 
-        var patchHasState = patch.TryGetProperty("state", out var patchState)
+        var patchHasState = patch.TryGetProperty(StateKey, out var patchState)
             && patchState.ValueKind == JsonValueKind.String;
-        var patchHasPosition = patch.TryGetProperty("position", out _);
+        var patchHasPosition = patch.TryGetProperty(PositionKey, out _);
         if (!patchHasState && !patchHasPosition)
         {
             return merged;
@@ -341,18 +345,18 @@ public sealed class VirtualDeviceStore
             switch (patchState.GetString()!.Trim().ToUpperInvariant())
             {
                 case "OPEN":
-                    node["position"] = 100;
+                    node[PositionKey] = 100;
                     break;
                 case "CLOSE":
                 case "CLOSED":
-                    node["position"] = 0;
+                    node[PositionKey] = 0;
                     break;
             }
         }
         else
         {
-            var pos = node["position"] is JsonValue pv && pv.TryGetValue<double>(out var d) ? d : 0;
-            node["state"] = pos <= 0 ? "CLOSE" : "OPEN";
+            var pos = node[PositionKey] is JsonValue pv && pv.TryGetValue<double>(out var d) ? d : 0;
+            node[StateKey] = pos <= 0 ? "CLOSE" : "OPEN";
         }
 
         if (node.ContainsKey("moving"))
@@ -367,22 +371,22 @@ public sealed class VirtualDeviceStore
         JsonSerializer.SerializeToElement(deviceType.Replace(" ", "", StringComparison.Ordinal).ToLowerInvariant() switch
         {
             "light" => new Dictionary<string, object?> { ["on"] = false, ["brightness"] = 75 },
-            "switch" => new Dictionary<string, object?> { ["state"] = "OFF" },
-            "outlet" => new Dictionary<string, object?> { ["state"] = "OFF", ["power"] = 0, ["voltage"] = 230, ["current"] = 0, ["energy"] = 0 },
-            "sensor" => new Dictionary<string, object?> { ["temperature"] = 21.5, ["humidity"] = 45, ["motion"] = false, ["battery"] = 100 },
+            "switch" => new Dictionary<string, object?> { [StateKey] = "OFF" },
+            "outlet" => new Dictionary<string, object?> { [StateKey] = "OFF", ["power"] = 0, ["voltage"] = 230, ["current"] = 0, ["energy"] = 0 },
+            "sensor" => new Dictionary<string, object?> { ["temperature"] = 21.5, ["humidity"] = 45, ["motion"] = false, [BatteryKey] = 100 },
             "climate" => new Dictionary<string, object?> { ["local_temperature"] = 21, ["target_temperature"] = 22, ["mode"] = "heat", ["running_state"] = "idle", ["preset"] = "manual" },
-            "cover" => new Dictionary<string, object?> { ["position"] = 0, ["state"] = "STOP", ["moving"] = false },
-            "lock" => new Dictionary<string, object?> { ["lock_state"] = "LOCKED", ["battery"] = 100 },
+            "cover" => new Dictionary<string, object?> { [PositionKey] = 0, [StateKey] = "STOP", ["moving"] = false },
+            "lock" => new Dictionary<string, object?> { ["lock_state"] = "LOCKED", [BatteryKey] = 100 },
             "fan" => new Dictionary<string, object?> { ["on"] = false, ["fan_mode"] = "medium", ["oscillating"] = false },
-            "smokedetector" => new Dictionary<string, object?> { ["smoke"] = false, ["test_mode"] = false, ["battery"] = 100 },
-            "smokecodetector" => new Dictionary<string, object?> { ["smoke"] = false, ["carbon_monoxide"] = false, ["co_ppm"] = 0, ["test_mode"] = false, ["battery"] = 100 },
-            "carbonmonoxidedetector" => new Dictionary<string, object?> { ["carbon_monoxide"] = false, ["co_ppm"] = 0, ["battery"] = 100 },
-            "gasdetector" => new Dictionary<string, object?> { ["gas"] = false, ["gas_concentration"] = 0, ["test_mode"] = false, ["sensitivity"] = "standard", ["alarm_state"] = "normal", ["battery"] = 100 },
+            "smokedetector" => new Dictionary<string, object?> { ["smoke"] = false, ["test_mode"] = false, [BatteryKey] = 100 },
+            "smokecodetector" => new Dictionary<string, object?> { ["smoke"] = false, ["carbon_monoxide"] = false, ["co_ppm"] = 0, ["test_mode"] = false, [BatteryKey] = 100 },
+            "carbonmonoxidedetector" => new Dictionary<string, object?> { ["carbon_monoxide"] = false, ["co_ppm"] = 0, [BatteryKey] = 100 },
+            "gasdetector" => new Dictionary<string, object?> { ["gas"] = false, ["gas_concentration"] = 0, ["test_mode"] = false, ["sensitivity"] = "standard", ["alarm_state"] = "normal", [BatteryKey] = 100 },
             "valve" => new Dictionary<string, object?> { ["open"] = false, ["valve_state"] = "stopped" },
             "siren" => new Dictionary<string, object?> { ["on"] = false, ["tone"] = "burglar", ["volume"] = 80, ["duration"] = 180, ["strobe"] = false },
             "humidifier" or "dehumidifier" => new Dictionary<string, object?> { ["on"] = false, ["current_humidity"] = 45, ["target_humidity"] = 50, ["mode"] = "auto" },
-            "waterheater" => new Dictionary<string, object?> { ["state"] = "OFF", ["current_temperature"] = 50, ["target_temperature"] = 55, ["mode"] = "eco", ["away_mode"] = "OFF" },
-            "vacuum" => new Dictionary<string, object?> { ["activity"] = "docked", ["fan_speed"] = "standard", ["battery"] = 100 },
+            "waterheater" => new Dictionary<string, object?> { [StateKey] = "OFF", ["current_temperature"] = 50, ["target_temperature"] = 55, ["mode"] = "eco", ["away_mode"] = "OFF" },
+            "vacuum" => new Dictionary<string, object?> { ["activity"] = "docked", ["fan_speed"] = "standard", [BatteryKey] = 100 },
             "mediaplayer" => new Dictionary<string, object?> { ["media_state"] = "idle", ["volume"] = 25, ["muted"] = false },
             "alarmcontrolpanel" => new Dictionary<string, object?> { ["alarm_state"] = "disarmed" },
             "camera" => new Dictionary<string, object?> { ["stream_state"] = "idle", ["motion"] = false },

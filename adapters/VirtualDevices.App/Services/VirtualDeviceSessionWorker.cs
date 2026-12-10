@@ -268,7 +268,7 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
 
     private DeviceStateMessage StateFromPayload(string sourceId, JsonElement state, DateTimeOffset timestamp)
     {
-        var online = _store.TryGet(sourceId, out var device) ? device.Online : true;
+        var online = !_store.TryGet(sourceId, out var device) || device.Online;
         return new DeviceStateMessage(sourceId, BuildTelemetry(state, online), Timestamp: timestamp);
     }
 

@@ -8,12 +8,48 @@ namespace Reeve.Plugins.VirtualDevices;
 
 internal static class VirtualDeviceMapper
 {
+    private const string BatteryLowLabel = "Battery Low";
+    private const string BatteryLevelLabel = "Battery Level";
+
+    private const string ColorTempKey = "color_temp";
+    private const string StateLabel = "State";
+    private const string BacklightKey = "backlight";
+    private const string PowerOnBehaviorKey = "power_on_behavior";
+    private const string ChildLockKey = "child_lock";
+    private const string IndicatorModeKey = "indicator_mode";
+    private const string PowerKey = "power";
+    private const string VoltageKey = "voltage";
+    private const string CurrentKey = "current";
+    private const string EnergyKey = "energy";
+    private const string MotionKey = "motion";
+    private const string BatteryLowKey = "battery_low";
+    private const string BatteryKey = "battery";
+    private const string MicrogramsPerCubicMeterUnit = "µg/m³";
+    private const string TargetTemperatureKey = "target_temperature";
+    private const string PositionKey = "position";
+    private const string AwayModeKey = "away_mode";
+    private const string CurrentHumidityKey = "current_humidity";
+    private const string TargetHumidityKey = "target_humidity";
+    private const string FanModeKey = "fan_mode";
+    private const string StateKey = "state";
+    private const string DeviceClassKey = "device_class";
+    private const string TestModeKey = "test_mode";
+    private const string EndOfLifeKey = "end_of_life";
+    private const string FaultKey = "fault";
+    private const string MutedKey = "muted";
+    private const string SensitivityKey = "sensitivity";
+    private const string AlarmStateKey = "alarm_state";
+    private const string VolumeKey = "volume";
+    private const string CommandKey = "command";
+    private const string StateKeyField = "stateKey";
+    private const string IsControllableKey = "isControllable";
+
     private const double VendorColorTempMinMireds = 153;
     private const double VendorColorTempMaxMireds = 500;
 
     private static readonly string[] LightEffects = ["none", "blink", "breathe", "colorloop"];
 
-    private static readonly string[] LightColorModes = ["color_temp", "rgb"];
+    private static readonly string[] LightColorModes = [ColorTempKey, "rgb"];
 
     private static readonly string[] WaterHeaterModes = ["off", "eco", "electric", "gas", "heat_pump", "high_demand", "performance"];
 
@@ -52,7 +88,7 @@ internal static class VirtualDeviceMapper
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Toggle(features, "on", "State", true),
+                Toggle(features, "on", StateLabel, true),
                 OptNumeric(device, "brightness", "Brightness", true, 0, 100, 1),
                 OptColorTempKelvin(device),
                 OptColor(device, "color_r", "color_g", "color_b", "Color", true),
@@ -66,26 +102,26 @@ internal static class VirtualDeviceMapper
                 device.FriendlyName,
                 sourceTopic,
                 Channels(device),
-                OptToggle(device, "backlight", "Backlight", true),
-                OptEnum(device, "power_on_behavior", "Power-On Behavior", true, ["off", "on", "previous"], VirtualDevicesCanonicalMaps.PowerOnBehavior),
+                OptToggle(device, BacklightKey, "Backlight", true),
+                OptEnum(device, PowerOnBehaviorKey, "Power-On Behavior", true, ["off", "on", "previous"], VirtualDevicesCanonicalMaps.PowerOnBehavior),
                 Unmapped(device),
-                ChildLock: OptEnum(device, "child_lock", "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
-                IndicatorMode: OptOpenEnum(device, "indicator_mode", "Indicator Mode", true, IndicatorModes)),
+                ChildLock: OptEnum(device, ChildLockKey, "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
+                IndicatorMode: OptOpenEnum(device, IndicatorModeKey, "Indicator Mode", true, IndicatorModes)),
 
             "outlet" => new DiscoveredOutletDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
                 Channels(device),
-                OptNumeric(device, "power", "Power", false, 0, null, null, "W"),
-                OptNumeric(device, "voltage", "Voltage", false, 0, null, null, "V"),
-                OptNumeric(device, "current", "Current", false, 0, null, null, "A"),
-                OptNumeric(device, "energy", "Energy", false, 0, null, null, "kWh"),
+                OptNumeric(device, PowerKey, "Power", false, 0, null, null, "W"),
+                OptNumeric(device, VoltageKey, "Voltage", false, 0, null, null, "V"),
+                OptNumeric(device, CurrentKey, "Current", false, 0, null, null, "A"),
+                OptNumeric(device, EnergyKey, "Energy", false, 0, null, null, "kWh"),
                 Unmapped(device),
-                Backlight: OptToggle(device, "backlight", "Backlight", true),
-                PowerOnBehavior: OptEnum(device, "power_on_behavior", "Power-On Behavior", true, ["off", "on", "previous"], VirtualDevicesCanonicalMaps.PowerOnBehavior),
-                ChildLock: OptEnum(device, "child_lock", "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
-                IndicatorMode: OptOpenEnum(device, "indicator_mode", "Indicator Mode", true, IndicatorModes)),
+                Backlight: OptToggle(device, BacklightKey, "Backlight", true),
+                PowerOnBehavior: OptEnum(device, PowerOnBehaviorKey, "Power-On Behavior", true, ["off", "on", "previous"], VirtualDevicesCanonicalMaps.PowerOnBehavior),
+                ChildLock: OptEnum(device, ChildLockKey, "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
+                IndicatorMode: OptOpenEnum(device, IndicatorModeKey, "Indicator Mode", true, IndicatorModes)),
 
             "sensor" => new DiscoveredSensorDevice(
                 device.SourceId,
@@ -94,25 +130,25 @@ internal static class VirtualDeviceMapper
                 OptNumeric(device, "temperature", "Temperature", false, -40, 85, 0.1, "C"),
                 OptNumeric(device, "humidity", "Humidity", false, 0, 100, 1, "%"),
                 OptNumeric(device, "illuminance", "Illuminance", false, 0, null, 1, "lx"),
-                OptToggle(device, "motion", "Motion Detected", false),
-                OptToggle(device, "battery_low", "Battery Low", false),
-                OptNumeric(device, "battery", "Battery Level", false, 0, 100, 1, "%"),
+                OptToggle(device, MotionKey, "Motion Detected", false),
+                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
+                OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
                 Unmapped(device),
                 ContactOpen: OptToggle(device, "contact_open", "Contact Open", false),
                 Co2: OptNumeric(device, "co2", "CO₂", false, 0, 10000, 1, "ppm"),
-                Voc: OptNumeric(device, "voc", "VOC", false, 0, 1000, 1, "µg/m³"),
-                Pm1: OptNumeric(device, "pm1", "PM1", false, 0, 1000, 0.1, "µg/m³"),
-                Pm25: OptNumeric(device, "pm25", "PM2.5", false, 0, 1000, 0.1, "µg/m³"),
-                Pm10: OptNumeric(device, "pm10", "PM10", false, 0, 1000, 0.1, "µg/m³"),
-                Formaldehyde: OptNumeric(device, "formaldehyde", "Formaldehyde", false, 0, 1000, 0.1, "µg/m³"),
+                Voc: OptNumeric(device, "voc", "VOC", false, 0, 1000, 1, MicrogramsPerCubicMeterUnit),
+                Pm1: OptNumeric(device, "pm1", "PM1", false, 0, 1000, 0.1, MicrogramsPerCubicMeterUnit),
+                Pm25: OptNumeric(device, "pm25", "PM2.5", false, 0, 1000, 0.1, MicrogramsPerCubicMeterUnit),
+                Pm10: OptNumeric(device, "pm10", "PM10", false, 0, 1000, 0.1, MicrogramsPerCubicMeterUnit),
+                Formaldehyde: OptNumeric(device, "formaldehyde", "Formaldehyde", false, 0, 1000, 0.1, MicrogramsPerCubicMeterUnit),
                 AirQualityIndex: OptNumeric(device, "aqi", "Air Quality Index", false, 0, 500, 1),
                 SoilMoisture: OptNumeric(device, "soil_moisture", "Soil Moisture", false, 0, 100, 1, "%"),
                 Noise: OptNumeric(device, "noise", "Noise", false, 0, 150, 0.5, "dB"),
                 UvIndex: OptNumeric(device, "uv_index", "UV Index", false, 0, 12, 0.1),
-                Power: OptNumeric(device, "power", "Power", false, 0, null, null, "W"),
-                Energy: OptNumeric(device, "energy", "Energy", false, 0, null, null, "kWh"),
-                Voltage: OptNumeric(device, "voltage", "Voltage", false, 0, null, null, "V"),
-                Current: OptNumeric(device, "current", "Current", false, 0, null, null, "A"),
+                Power: OptNumeric(device, PowerKey, "Power", false, 0, null, null, "W"),
+                Energy: OptNumeric(device, EnergyKey, "Energy", false, 0, null, null, "kWh"),
+                Voltage: OptNumeric(device, VoltageKey, "Voltage", false, 0, null, null, "V"),
+                Current: OptNumeric(device, CurrentKey, "Current", false, 0, null, null, "A"),
                 OccupancyDetected: OptToggle(device, "occupancy", "Occupancy Detected", false),
                 PresenceDetected: OptToggle(device, "presence", "Presence Detected", false),
                 LeakDetected: OptToggle(device, "leak", "Leak Detected", false),
@@ -127,17 +163,17 @@ internal static class VirtualDeviceMapper
                 device.FriendlyName,
                 sourceTopic,
                 OptNumeric(device, "local_temperature", "Current Temperature", false, -40, 80, 0.1, "C"),
-                OptNumeric(device, "target_temperature", "Target Temperature", true, 5, 35, 0.5, "C"),
+                OptNumeric(device, TargetTemperatureKey, "Target Temperature", true, 5, 35, 0.5, "C"),
                 OptEnum(device, "mode", "System Mode", true, ["off", "heat", "cool", "auto"], VirtualDevicesCanonicalMaps.ClimateMode),
                 OptEnum(device, "running_state", "Running State", false, ["idle", "heat", "cool"], VirtualDevicesCanonicalMaps.ClimateRunningState),
                 LocalTemperatureCalibration: OptNumeric(device, "local_temperature_calibration", "Temperature Calibration", true, -10, 10, 0.1, "C"),
                 Preset: OptEnum(device, "preset", "Preset", true, ["manual", "comfort", "eco", "away", "boost"], VirtualDevicesCanonicalMaps.ClimatePreset),
-                Position: OptNumeric(device, "position", "Valve Position", false, 0, 100, 1, "%"),
-                BatteryLow: OptToggle(device, "battery_low", "Battery Low", false),
+                Position: OptNumeric(device, PositionKey, "Valve Position", false, 0, 100, 1, "%"),
+                BatteryLow: OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 WorkdaysSchedule: OptText(device, "workdays_schedule", "Workdays Schedule", true),
                 HolidaysSchedule: OptText(device, "holidays_schedule", "Holidays Schedule", true),
-                ChildLock: OptEnum(device, "child_lock", "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
-                AwayMode: OptEnum(device, "away_mode", "Away Mode", true, ["ON", "OFF"], VirtualDevicesCanonicalMaps.EnabledDisabled),
+                ChildLock: OptEnum(device, ChildLockKey, "Child Lock", true, ["LOCK", "UNLOCK"], VirtualDevicesCanonicalMaps.ChildLock),
+                AwayMode: OptEnum(device, AwayModeKey, "Away Mode", true, ["ON", "OFF"], VirtualDevicesCanonicalMaps.EnabledDisabled),
                 AutoLock: OptEnum(device, "auto_lock", "Auto Lock", true, ["ON", "OFF"], VirtualDevicesCanonicalMaps.EnabledDisabled),
                 WindowDetection: OptEnum(device, "window_detection", "Window Detection", true, ["ON", "OFF"], VirtualDevicesCanonicalMaps.EnabledDisabled),
                 EcoTemperature: OptNumeric(device, "eco_temperature", "Eco Temperature", true, 5, 35, 0.5, "C"),
@@ -149,9 +185,9 @@ internal static class VirtualDeviceMapper
                 UnmappedProperties: Unmapped(device),
                 HeatingSetpoint: OptNumeric(device, "occupied_heating_setpoint", "Heating Setpoint", true, 5, 35, 0.5, "C"),
                 CoolingSetpoint: OptNumeric(device, "occupied_cooling_setpoint", "Cooling Setpoint", true, 5, 35, 0.5, "C"),
-                CurrentHumidity: OptNumeric(device, "current_humidity", "Current Humidity", false, 0, 100, 1, "%"),
-                TargetHumidity: OptNumeric(device, "target_humidity", "Target Humidity", true, 30, 70, 1, "%"),
-                FanMode: OptEnum(device, "fan_mode", "Fan Mode", true, ["auto", "low", "medium", "high"], VirtualDevicesCanonicalMaps.ClimateFanMode),
+                CurrentHumidity: OptNumeric(device, CurrentHumidityKey, "Current Humidity", false, 0, 100, 1, "%"),
+                TargetHumidity: OptNumeric(device, TargetHumidityKey, "Target Humidity", true, 30, 70, 1, "%"),
+                FanMode: OptEnum(device, FanModeKey, "Fan Mode", true, ["auto", "low", "medium", "high"], VirtualDevicesCanonicalMaps.ClimateFanMode),
                 SwingMode: OptEnum(device, "swing_mode", "Swing Mode", true, ["off", "on", "auto"], VirtualDevicesCanonicalMaps.ClimateSwingMode),
                 SwingHorizontalMode: OptEnum(device, "swing_horizontal_mode", "Horizontal Swing", true, ["off", "on", "auto"], VirtualDevicesCanonicalMaps.ClimateSwingMode)),
 
@@ -159,22 +195,22 @@ internal static class VirtualDeviceMapper
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Numeric(features, "position", "Position", true, 0, 100, 1, "%"),
-                OptEnum(device, "state", "State", true, ["OPEN", "CLOSE", "STOP"], VirtualDevicesCanonicalMaps.CoverState),
+                Numeric(features, PositionKey, "Position", true, 0, 100, 1, "%"),
+                OptEnum(device, StateKey, StateLabel, true, ["OPEN", "CLOSE", "STOP"], VirtualDevicesCanonicalMaps.CoverState),
                 OptToggle(device, "moving", "Moving", false),
                 TiltAngle: OptNumeric(device, "tilt_angle", "Tilt Angle", true, 0, 360, 1, "°"),
-                BatteryLow: OptToggle(device, "battery_low", "Battery Low", false),
+                BatteryLow: OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 UnmappedProperties: Unmapped(device),
                 TiltPercent: OptNumeric(device, "tilt", "Tilt", true, 0, 100, 1, "%"),
-                DeviceClass: OptEnum(device, "device_class", "Device Class", false, DomainFromState(device, "device_class", ["garage", "blind", "curtain", "shade"]), VirtualDevicesCanonicalMaps.CoverDeviceClass)),
+                DeviceClass: OptEnum(device, DeviceClassKey, "Device Class", false, DomainFromState(device, DeviceClassKey, ["garage", "blind", "curtain", "shade"]), VirtualDevicesCanonicalMaps.CoverDeviceClass)),
 
             "lock" => new DiscoveredLockDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
                 Enum(features, "lock_state", "Lock State", true, ["LOCKED", "UNLOCKED", "JAMMED"], VirtualDevicesCanonicalMaps.LockState),
-                OptNumeric(device, "battery", "Battery Level", false, 0, 100, 1, "%"),
-                OptToggle(device, "battery_low", "Battery Low", false),
+                OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
+                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 Unmapped(device),
                 DoorState: OptEnum(device, "door_state", "Door State", false, ["open", "closed", "opening", "closing", "ajar"], VirtualDevicesCanonicalMaps.DoorState),
                 ChangedBy: OptText(device, "changed_by", "Changed By", false)),
@@ -183,65 +219,36 @@ internal static class VirtualDeviceMapper
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Toggle(features, "on", "State", true),
-                OptEnum(device, "fan_mode", "Fan Mode", true, ["low", "medium", "high", "auto"], VirtualDevicesCanonicalMaps.FanMode),
+                Toggle(features, "on", StateLabel, true),
+                OptEnum(device, FanModeKey, "Fan Mode", true, ["low", "medium", "high", "auto"], VirtualDevicesCanonicalMaps.FanMode),
                 OptToggle(device, "oscillating", "Oscillating", true),
-                BatteryLow: OptToggle(device, "battery_low", "Battery Low", false),
+                BatteryLow: OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 UnmappedProperties: Unmapped(device),
                 SpeedPercent: OptNumeric(device, "percentage", "Speed", true, 0, 100, 1, "%"),
                 PresetMode: OptOpenEnum(device, "preset_mode", "Preset", true, FanPresetModes),
                 Direction: OptEnum(device, "direction", "Direction", true, ["forward", "reverse"], VirtualDevicesCanonicalMaps.FanDirection)),
 
-            "smokecodetector" or "smokedetector" or "carbonmonoxidedetector" => new DiscoveredSmokeCoDetectorDevice(
-                device.SourceId,
-                device.FriendlyName,
-                sourceTopic,
-                OptToggle(device, "smoke", "Smoke Detected", false),
-                OptToggle(device, "carbon_monoxide", "CO Detected", false),
-                OptNumeric(device, "co_ppm", "CO PPM", false, 0, null, 1, "ppm"),
-                OptToggle(device, "test_mode", "Test Mode", true),
-                OptNumeric(device, "battery", "Battery Level", false, 0, 100, 1, "%"),
-                OptToggle(device, "battery_low", "Battery Low", false),
-                Unmapped(device),
-                EndOfLife: OptToggle(device, "end_of_life", "End Of Life", false),
-                FaultDetected: OptToggle(device, "fault", "Fault Detected", false),
-                Muted: OptToggle(device, "muted", "Muted", true),
-                Sensitivity: OptEnum(device, "sensitivity", "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
-                AlarmState: OptEnum(device, "alarm_state", "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState)),
+            "smokecodetector" or "smokedetector" or "carbonmonoxidedetector" => SmokeCoDetector(device, sourceTopic),
 
-            "gasdetector" => new DiscoveredGasDetectorDevice(
-                device.SourceId,
-                device.FriendlyName,
-                sourceTopic,
-                OptToggle(device, "gas", "Gas Detected", false),
-                OptNumeric(device, "gas_concentration", "Gas Concentration", false, 0, null, 1, "ppm"),
-                OptToggle(device, "test_mode", "Test Mode", true),
-                OptNumeric(device, "battery", "Battery Level", false, 0, 100, 1, "%"),
-                OptToggle(device, "battery_low", "Battery Low", false),
-                Unmapped(device),
-                EndOfLife: OptToggle(device, "end_of_life", "End Of Life", false),
-                FaultDetected: OptToggle(device, "fault", "Fault Detected", false),
-                Muted: OptToggle(device, "muted", "Muted", true),
-                Sensitivity: OptEnum(device, "sensitivity", "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
-                AlarmState: OptEnum(device, "alarm_state", "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState)),
+            "gasdetector" => GasDetector(device, sourceTopic),
 
             "valve" => new DiscoveredValveDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
                 Toggle(features, "open", "Open", true),
-                OptEnum(device, "valve_state", "State", false, ["opening", "closing", "stopped"], VirtualDevicesCanonicalMaps.ValveState),
-                OptNumeric(device, "position", "Position", true, 0, 100, 1, "%"),
-                OptToggle(device, "battery_low", "Battery Low", false),
+                OptEnum(device, "valve_state", StateLabel, false, ["opening", "closing", "stopped"], VirtualDevicesCanonicalMaps.ValveState),
+                OptNumeric(device, PositionKey, "Position", true, 0, 100, 1, "%"),
+                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 Unmapped(device)),
 
             "siren" => new DiscoveredSirenDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Toggle(features, "on", "State", true),
+                Toggle(features, "on", StateLabel, true),
                 OptOpenEnum(device, "tone", "Tone", true, SirenTones),
-                OptNumeric(device, "volume", "Volume", true, 0, 100, 1, "%"),
+                OptNumeric(device, VolumeKey, "Volume", true, 0, 100, 1, "%"),
                 OptNumeric(device, "duration", "Duration", true, 0, 600, 1, "s"),
                 Unmapped(device),
                 Strobe: OptToggle(device, "strobe", "Strobe", true)),
@@ -250,23 +257,23 @@ internal static class VirtualDeviceMapper
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Toggle(features, "on", "State", true),
-                OptNumeric(device, "current_humidity", "Current Humidity", false, 0, 100, 1, "%"),
-                OptNumeric(device, "target_humidity", "Target Humidity", true, 30, 80, 1, "%"),
+                Toggle(features, "on", StateLabel, true),
+                OptNumeric(device, CurrentHumidityKey, "Current Humidity", false, 0, 100, 1, "%"),
+                OptNumeric(device, TargetHumidityKey, "Target Humidity", true, 30, 80, 1, "%"),
                 OptOpenEnum(device, "mode", "Mode", true, HumidifierModes),
-                OptEnum(device, "device_class", "Device Class", false, DomainFromState(device, "device_class", ["humidifier", "dehumidifier"]), VirtualDevicesCanonicalMaps.HumidifierDeviceClass),
-                OptToggle(device, "battery_low", "Battery Low", false),
+                OptEnum(device, DeviceClassKey, "Device Class", false, DomainFromState(device, DeviceClassKey, ["humidifier", "dehumidifier"]), VirtualDevicesCanonicalMaps.HumidifierDeviceClass),
+                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 Unmapped(device)),
 
             "waterheater" => new DiscoveredWaterHeaterDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Toggle(features, "state", "State", true),
+                Toggle(features, StateKey, StateLabel, true),
                 OptNumeric(device, "current_temperature", "Current Temperature", false, 0, 100, 0.5, "C"),
-                OptNumeric(device, "target_temperature", "Target Temperature", true, 30, 80, 0.5, "C"),
+                OptNumeric(device, TargetTemperatureKey, "Target Temperature", true, 30, 80, 0.5, "C"),
                 OptOpenEnum(device, "mode", "Mode", true, WaterHeaterModes),
-                OptToggle(device, "away_mode", "Away Mode", true),
+                OptToggle(device, AwayModeKey, "Away Mode", true),
                 Unmapped(device)),
 
             "vacuum" => MapVacuum(device, sourceTopic),
@@ -275,22 +282,22 @@ internal static class VirtualDeviceMapper
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                State: OptEnum(device, "media_state", "State", false, ["off", "idle", "playing", "paused", "buffering", "standby", "on"], VirtualDevicesCanonicalMaps.MediaPlayerState),
-                Volume: OptNumeric(device, "volume", "Volume", true, 0, 100, 1, "%"),
-                IsMuted: OptToggle(device, "muted", "Muted", true),
+                State: OptEnum(device, "media_state", StateLabel, false, ["off", "idle", "playing", "paused", "buffering", "standby", "on"], VirtualDevicesCanonicalMaps.MediaPlayerState),
+                Volume: OptNumeric(device, VolumeKey, "Volume", true, 0, 100, 1, "%"),
+                IsMuted: OptToggle(device, MutedKey, "Muted", true),
                 Source: OptOpenEnum(device, "source", "Source", true, MediaPlayerSources),
                 SoundMode: OptOpenEnum(device, "sound_mode", "Sound Mode", true, MediaPlayerSoundModes),
                 MediaTitle: OptText(device, "media_title", "Media Title", false),
                 MediaArtist: OptText(device, "media_artist", "Media Artist", false),
-                Command: OptEnum(device, "command", "Command", true, ["play", "pause", "stop", "next", "previous"], VirtualDevicesCanonicalMaps.MediaPlayerCommand),
+                Command: OptEnum(device, CommandKey, "Command", true, ["play", "pause", "stop", "next", "previous"], VirtualDevicesCanonicalMaps.MediaPlayerCommand),
                 UnmappedProperties: Unmapped(device)),
 
             "alarmcontrolpanel" => new DiscoveredAlarmControlPanelDevice(
                 device.SourceId,
                 device.FriendlyName,
                 sourceTopic,
-                Enum(features, "alarm_state", "Alarm State", true, FeatureValues(features, "alarm_state", AlarmPanelStates), VirtualDevicesCanonicalMaps.AlarmControlPanelState),
-                OptToggle(device, "battery_low", "Battery Low", false),
+                Enum(features, AlarmStateKey, "Alarm State", true, FeatureValues(features, AlarmStateKey, AlarmPanelStates), VirtualDevicesCanonicalMaps.AlarmControlPanelState),
+                OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
                 Unmapped(device)),
 
             "camera" => new DiscoveredCameraDevice(
@@ -298,7 +305,7 @@ internal static class VirtualDeviceMapper
                 device.FriendlyName,
                 sourceTopic,
                 StreamState: OptEnum(device, "stream_state", "Stream State", false, ["idle", "streaming", "unavailable"], VirtualDevicesCanonicalMaps.CameraStreamState),
-                Motion: OptToggle(device, "motion", "Motion", false),
+                Motion: OptToggle(device, MotionKey, "Motion", false),
                 MotionDetection: OptToggle(device, "motion_detection", "Motion Detection", false),
                 PrivacyShutter: OptToggle(device, "privacy_shutter", "Privacy Shutter", false),
                 Recording: OptToggle(device, "recording", "Recording", false),
@@ -335,9 +342,9 @@ internal static class VirtualDeviceMapper
             device.FriendlyName,
             sourceTopic,
             OptEnum(device, "activity", "Activity", false, ["cleaning", "docked", "idle", "paused", "returning", "error"], VirtualDevicesCanonicalMaps.VacuumActivity),
-            OptEnum(device, "command", "Command", true, ["start", "pause", "stop", "returnToBase", "locate"], VirtualDevicesCanonicalMaps.VacuumCommand),
+            OptEnum(device, CommandKey, "Command", true, ["start", "pause", "stop", "returnToBase", "locate"], VirtualDevicesCanonicalMaps.VacuumCommand),
             OptOpenEnum(device, "fan_speed", "Fan Speed", true, VacuumFanSpeeds),
-            OptNumeric(device, "battery", "Battery Level", false, 0, 100, 1, "%"),
+            OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
             Unmapped(device))
         {
             SelectedAreas = areas.Count > 0
@@ -361,12 +368,76 @@ internal static class VirtualDeviceMapper
             return enabled.Value;
         }
 
-        var stateKey = ReadFeatureString(device.Features, featureKey, "stateKey") ?? featureKey;
+        var stateKey = ReadFeatureString(device.Features, featureKey, StateKeyField) ?? featureKey;
         return StateHas(device.State, stateKey);
     }
 
     private static bool StateHas(JsonElement state, string key) =>
         state.ValueKind == JsonValueKind.Object && state.TryGetProperty(key, out _);
+
+    private static DiscoveredSmokeCoDetectorDevice SmokeCoDetector(VirtualDeviceDto device, string sourceTopic)
+    {
+        var detector = ReadDetector(device);
+        return new DiscoveredSmokeCoDetectorDevice(
+            device.SourceId,
+            device.FriendlyName,
+            sourceTopic,
+            OptToggle(device, "smoke", "Smoke Detected", false),
+            OptToggle(device, "carbon_monoxide", "CO Detected", false),
+            OptNumeric(device, "co_ppm", "CO PPM", false, 0, null, 1, "ppm"),
+            detector.TestMode,
+            detector.BatteryLevel,
+            detector.BatteryLow,
+            detector.UnmappedProperties,
+            EndOfLife: detector.EndOfLife,
+            FaultDetected: detector.FaultDetected,
+            Muted: detector.Muted,
+            Sensitivity: detector.Sensitivity,
+            AlarmState: detector.AlarmState);
+    }
+
+    private static DiscoveredGasDetectorDevice GasDetector(VirtualDeviceDto device, string sourceTopic)
+    {
+        var detector = ReadDetector(device);
+        return new DiscoveredGasDetectorDevice(
+            device.SourceId,
+            device.FriendlyName,
+            sourceTopic,
+            OptToggle(device, "gas", "Gas Detected", false),
+            OptNumeric(device, "gas_concentration", "Gas Concentration", false, 0, null, 1, "ppm"),
+            detector.TestMode,
+            detector.BatteryLevel,
+            detector.BatteryLow,
+            detector.UnmappedProperties,
+            EndOfLife: detector.EndOfLife,
+            FaultDetected: detector.FaultDetected,
+            Muted: detector.Muted,
+            Sensitivity: detector.Sensitivity,
+            AlarmState: detector.AlarmState);
+    }
+
+    private static DetectorFeatures ReadDetector(VirtualDeviceDto device) =>
+        new(
+            OptToggle(device, TestModeKey, "Test Mode", true),
+            OptNumeric(device, BatteryKey, BatteryLevelLabel, false, 0, 100, 1, "%"),
+            OptToggle(device, BatteryLowKey, BatteryLowLabel, false),
+            Unmapped(device),
+            OptToggle(device, EndOfLifeKey, "End Of Life", false),
+            OptToggle(device, FaultKey, "Fault Detected", false),
+            OptToggle(device, MutedKey, "Muted", true),
+            OptEnum(device, SensitivityKey, "Sensitivity", true, ["low", "standard", "high"], VirtualDevicesCanonicalMaps.DetectorSensitivity),
+            OptEnum(device, AlarmStateKey, "Alarm State", false, ["normal", "warning", "critical"], VirtualDevicesCanonicalMaps.DetectorAlarmState));
+
+    private sealed record DetectorFeatures(
+        DiscoveredToggleFeature? TestMode,
+        DiscoveredNumericFeature? BatteryLevel,
+        DiscoveredToggleFeature? BatteryLow,
+        List<DiscoveredUnmappedProperty> UnmappedProperties,
+        DiscoveredToggleFeature? EndOfLife,
+        DiscoveredToggleFeature? FaultDetected,
+        DiscoveredToggleFeature? Muted,
+        DiscoveredEnumFeature? Sensitivity,
+        DiscoveredEnumFeature? AlarmState);
 
     private static DiscoveredToggleFeature? OptToggle(VirtualDeviceDto device, string key, string displayName, bool controllable) =>
         IsPresent(device, key) ? Toggle(device.Features, key, displayName, controllable) : null;
@@ -384,7 +455,7 @@ internal static class VirtualDeviceMapper
         IsPresent(device, key) ? Text(device.Features, key, displayName, controllable) : null;
 
     private static DiscoveredNumericFeature? OptColorTempKelvin(VirtualDeviceDto device) =>
-        IsPresent(device, "color_temp") ? ColorTempKelvin(device.Features, VendorColorTempMinMireds, VendorColorTempMaxMireds) : null;
+        IsPresent(device, ColorTempKey) ? ColorTempKelvin(device.Features, VendorColorTempMinMireds, VendorColorTempMaxMireds) : null;
 
     private static DiscoveredColorFeature? OptColor(VirtualDeviceDto device, string red, string green, string blue, string displayName, bool controllable)
     {
@@ -395,7 +466,7 @@ internal static class VirtualDeviceMapper
 
     private static IReadOnlyCollection<string> DomainFromState(VirtualDeviceDto device, string key, IReadOnlyCollection<string> fallback)
     {
-        var stateKey = ReadFeatureString(device.Features, key, "stateKey") ?? key;
+        var stateKey = ReadFeatureString(device.Features, key, StateKeyField) ?? key;
         if (device.State.ValueKind == JsonValueKind.Object &&
             device.State.TryGetProperty(stateKey, out var value) &&
             value.ValueKind == JsonValueKind.String &&
@@ -452,8 +523,8 @@ internal static class VirtualDeviceMapper
         var channels = new List<DiscoveredSwitchChannel>(count);
         for (var index = 0; index < count; index++)
         {
-            var stateKey = index == 0 ? "state" : $"state_l{index + 1}";
-            var label = keepBlank ? labels?.ElementAtOrDefault(index)?.Trim() ?? "" : LabelFor(labels, index, index == 0 ? "State" : $"Channel {index + 1}");
+            var stateKey = index == 0 ? StateKey : $"state_l{index + 1}";
+            var label = keepBlank ? labels?.ElementAtOrDefault(index)?.Trim() ?? "" : LabelFor(labels, index, index == 0 ? StateLabel : $"Channel {index + 1}");
             channels.Add(new DiscoveredSwitchChannel(index, label, stateKey, true)
             {
                 SourceId = stateKey
@@ -471,7 +542,7 @@ internal static class VirtualDeviceMapper
 
 
     private static DiscoveredToggleFeature Toggle(JsonElement? features, string key, string displayName, bool controllable) =>
-        new(ReadFeatureString(features, key, "stateKey") ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, "isControllable") ?? controllable);
+        new(ReadFeatureString(features, key, StateKeyField) ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, IsControllableKey) ?? controllable);
 
     public static bool ParseToggle(JsonElement element)
     {
@@ -492,13 +563,13 @@ internal static class VirtualDeviceMapper
     }
 
     private static DiscoveredNumericFeature Numeric(JsonElement? features, string key, string displayName, bool controllable, double? min = null, double? max = null, double? step = null, string? unit = null) =>
-        new(ReadFeatureString(features, key, "stateKey") ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, "isControllable") ?? controllable, min, max, step, unit);
+        new(ReadFeatureString(features, key, StateKeyField) ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, IsControllableKey) ?? controllable, min, max, step, unit);
 
     private static DiscoveredNumericFeature ColorTempKelvin(JsonElement? features, double minMireds, double maxMireds) =>
         new(
-            ReadFeatureString(features, "color_temp", "stateKey") ?? "color_temp",
-            ReadFeatureString(features, "color_temp", "displayName") ?? "Color Temperature",
-            ReadFeatureBool(features, "color_temp", "isControllable") ?? true,
+            ReadFeatureString(features, ColorTempKey, StateKeyField) ?? ColorTempKey,
+            ReadFeatureString(features, ColorTempKey, "displayName") ?? "Color Temperature",
+            ReadFeatureBool(features, ColorTempKey, IsControllableKey) ?? true,
             MinValue: UnitConverters.MiredsToKelvin(maxMireds),
             MaxValue: UnitConverters.MiredsToKelvin(minMireds),
             Step: null,
@@ -516,17 +587,17 @@ internal static class VirtualDeviceMapper
             }
         }
 
-        return new(ReadFeatureString(features, key, "stateKey") ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, "isControllable") ?? controllable, canonicalTokens);
+        return new(ReadFeatureString(features, key, StateKeyField) ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, IsControllableKey) ?? controllable, canonicalTokens);
     }
 
     private static DiscoveredEnumFeature OpenEnum(JsonElement? features, string key, string displayName, bool controllable, IReadOnlyCollection<string> options) =>
-        new(ReadFeatureString(features, key, "stateKey") ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, "isControllable") ?? controllable, options);
+        new(ReadFeatureString(features, key, StateKeyField) ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, IsControllableKey) ?? controllable, options);
 
     private static DiscoveredColorFeature Color(JsonElement? features, string red, string green, string blue, string displayName, bool controllable) =>
-        new(red, green, blue, displayName, ReadFeatureBool(features, red, "isControllable") ?? controllable);
+        new(red, green, blue, displayName, ReadFeatureBool(features, red, IsControllableKey) ?? controllable);
 
     private static DiscoveredTextFeature Text(JsonElement? features, string key, string displayName, bool controllable) =>
-        new(ReadFeatureString(features, key, "stateKey") ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, "isControllable") ?? controllable);
+        new(ReadFeatureString(features, key, StateKeyField) ?? key, ReadFeatureString(features, key, "displayName") ?? displayName, ReadFeatureBool(features, key, IsControllableKey) ?? controllable);
 
     private static string? ReadFeatureString(JsonElement? features, string featureName, string propertyName)
     {
@@ -626,41 +697,41 @@ internal static class VirtualDeviceMapper
 
     private static HashSet<string> KnownKeys(string deviceType) => deviceType switch
     {
-        "light" => ["on", "brightness", "color_temp", "color_r", "color_g", "color_b", "effect", "color_mode", "transition"],
-        "switch" => ["state", "backlight", "power_on_behavior", "child_lock", "indicator_mode"],
-        "outlet" => ["state", "power", "voltage", "current", "energy", "backlight", "power_on_behavior", "child_lock", "indicator_mode"],
+        "light" => ["on", "brightness", ColorTempKey, "color_r", "color_g", "color_b", "effect", "color_mode", "transition"],
+        "switch" => [StateKey, BacklightKey, PowerOnBehaviorKey, ChildLockKey, IndicatorModeKey],
+        "outlet" => [StateKey, PowerKey, VoltageKey, CurrentKey, EnergyKey, BacklightKey, PowerOnBehaviorKey, ChildLockKey, IndicatorModeKey],
         "sensor" =>
         [
-            "temperature", "humidity", "illuminance", "pressure", "motion", "battery_low", "battery",
+            "temperature", "humidity", "illuminance", "pressure", MotionKey, BatteryLowKey, BatteryKey,
             "link_quality", "contact_open", "co2", "voc", "pm1", "pm25", "pm10", "formaldehyde", "aqi",
-            "soil_moisture", "noise", "uv_index", "power", "energy", "voltage", "current", "occupancy",
+            "soil_moisture", "noise", "uv_index", PowerKey, EnergyKey, VoltageKey, CurrentKey, "occupancy",
             "presence", "leak", "vibration", "tamper", "gas",
         ],
         "climate" =>
         [
-            "local_temperature", "target_temperature", "mode", "running_state", "preset",
+            "local_temperature", TargetTemperatureKey, "mode", "running_state", "preset",
             "occupied_heating_setpoint", "occupied_cooling_setpoint", "local_temperature_calibration",
-            "position", "battery_low", "workdays_schedule", "holidays_schedule", "child_lock", "away_mode",
+            PositionKey, BatteryLowKey, "workdays_schedule", "holidays_schedule", ChildLockKey, AwayModeKey,
             "auto_lock", "window_detection", "eco_temperature", "comfort_temperature",
-            "away_preset_temperature", "boost_time", "away_preset_days", "week", "current_humidity",
-            "target_humidity", "fan_mode", "swing_mode", "swing_horizontal_mode",
+            "away_preset_temperature", "boost_time", "away_preset_days", "week", CurrentHumidityKey,
+            TargetHumidityKey, FanModeKey, "swing_mode", "swing_horizontal_mode",
         ],
-        "cover" => ["position", "state", "moving", "tilt", "tilt_angle", "battery_low", "device_class"],
-        "lock" => ["lock_state", "battery", "battery_low", "door_state", "changed_by"],
-        "fan" => ["on", "fan_mode", "oscillating", "percentage", "preset_mode", "direction", "battery_low"],
+        "cover" => [PositionKey, StateKey, "moving", "tilt", "tilt_angle", BatteryLowKey, DeviceClassKey],
+        "lock" => ["lock_state", BatteryKey, BatteryLowKey, "door_state", "changed_by"],
+        "fan" => ["on", FanModeKey, "oscillating", "percentage", "preset_mode", "direction", BatteryLowKey],
         "smokecodetector" or "smokedetector" or "carbonmonoxidedetector" =>
-            ["smoke", "carbon_monoxide", "co_ppm", "test_mode", "battery", "battery_low", "end_of_life", "fault", "muted", "sensitivity", "alarm_state"],
+            ["smoke", "carbon_monoxide", "co_ppm", TestModeKey, BatteryKey, BatteryLowKey, EndOfLifeKey, FaultKey, MutedKey, SensitivityKey, AlarmStateKey],
         "gasdetector" =>
-            ["gas", "gas_concentration", "test_mode", "battery", "battery_low", "end_of_life", "fault", "muted", "sensitivity", "alarm_state"],
-        "valve" => ["open", "valve_state", "position", "battery_low"],
-        "siren" => ["on", "tone", "volume", "duration", "strobe"],
-        "humidifier" or "dehumidifier" => ["on", "current_humidity", "target_humidity", "mode", "device_class", "battery_low"],
-        "waterheater" => ["state", "current_temperature", "target_temperature", "mode", "away_mode"],
-        "vacuum" => ["activity", "command", "fan_speed", "battery", "selected_areas", "current_area"],
-        "camera" => ["stream_state", "motion", "motion_detection", "privacy_shutter", "recording", "pan", "tilt", "zoom", "ptz_preset"],
+            ["gas", "gas_concentration", TestModeKey, BatteryKey, BatteryLowKey, EndOfLifeKey, FaultKey, MutedKey, SensitivityKey, AlarmStateKey],
+        "valve" => ["open", "valve_state", PositionKey, BatteryLowKey],
+        "siren" => ["on", "tone", VolumeKey, "duration", "strobe"],
+        "humidifier" or "dehumidifier" => ["on", CurrentHumidityKey, TargetHumidityKey, "mode", DeviceClassKey, BatteryLowKey],
+        "waterheater" => [StateKey, "current_temperature", TargetTemperatureKey, "mode", AwayModeKey],
+        "vacuum" => ["activity", CommandKey, "fan_speed", BatteryKey, "selected_areas", "current_area"],
+        "camera" => ["stream_state", MotionKey, "motion_detection", "privacy_shutter", "recording", "pan", "tilt", "zoom", "ptz_preset"],
         "coordinator" => ["software_build_id", "network_address"],
-        "mediaplayer" => ["media_state", "volume", "muted", "source", "sound_mode", "media_title", "media_artist", "command"],
-        "alarmcontrolpanel" => ["alarm_state", "battery_low"],
+        "mediaplayer" => ["media_state", VolumeKey, MutedKey, "source", "sound_mode", "media_title", "media_artist", CommandKey],
+        "alarmcontrolpanel" => [AlarmStateKey, BatteryLowKey],
         "scenecontroller" or "remote" or "button" => ["action"],
         _ => []
     };

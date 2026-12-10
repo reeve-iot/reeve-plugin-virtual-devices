@@ -131,7 +131,6 @@ internal static class VirtualDevicesCommandTranslator
     private const string HolidaysScheduleVendorKey = "holidays_schedule";
     private const string TestModeVendorKey = "test_mode";
     private const string SensitivityVendorKey = "sensitivity";
-    private const string ValveStateVendorKey = "valve_state";
     private const string ToneVendorKey = "tone";
     private const string DurationVendorKey = "duration";
     private const string StrobeVendorKey = "strobe";
