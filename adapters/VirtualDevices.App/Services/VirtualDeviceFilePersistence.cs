@@ -47,7 +47,10 @@ public sealed class VirtualDeviceFilePersistence
                     }
                 }
 
-                logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", restored, path);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", restored, path);
+                }
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)

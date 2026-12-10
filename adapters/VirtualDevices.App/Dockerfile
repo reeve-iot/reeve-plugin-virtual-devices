@@ -22,8 +22,15 @@ RUN --mount=type=bind,source=tools/third-party-notices/os-packages.sh,target=/tm
 
 WORKDIR /app
 COPY --from=build /app/publish .
-RUN printf '\n## Operating system packages\n\nThe operating system packages of this image, with their licences and the written offer for their source code, are listed in `/usr/share/doc/reeve/OS-PACKAGES.md`.\n' >> /app/THIRD-PARTY-NOTICES.md
-RUN mkdir -p /data && chown 1654:1654 /data
+RUN printf '%s\n' \
+        '' \
+        '## Operating system packages' \
+        '' \
+        'The operating system packages of this image, with their licences and the written offer' \
+        'for their source code, are listed in `/usr/share/doc/reeve/OS-PACKAGES.md`.' \
+        >> /app/THIRD-PARTY-NOTICES.md \
+    && mkdir -p /data \
+    && chown 1654:1654 /data
 USER 1654
 EXPOSE 5179
 ENTRYPOINT ["dotnet", "VirtualDevices.App.dll"]
