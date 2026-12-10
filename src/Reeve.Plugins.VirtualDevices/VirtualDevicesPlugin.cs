@@ -84,7 +84,7 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
 
     public Task TriggerResyncAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    public async Task IngestDiscoveredDeviceAsync(DiscoveredDeviceMessage message, CancellationToken ct = default)
+    public async Task IngestDiscoveredDeviceAsync(DiscoveredDeviceMessage message, CancellationToken cancellationToken = default)
     {
         Interlocked.Exchange(ref _lastIngestTicks, clock.GetUtcNow().UtcTicks);
         Interlocked.Increment(ref _ingestCount);
@@ -150,15 +150,15 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
 
             deviceRegistry[dto.SourceId] = discovered;
             latestConfiguration[dto.SourceId] = dto;
-            await hostServices.DeviceEvents.DeviceDiscoveredAsync(discovered, ct);
+            await hostServices.DeviceEvents.DeviceDiscoveredAsync(discovered, cancellationToken);
 
             if (dto.Online == false)
             {
-                await hostServices.DeviceEvents.DeviceAvailabilityChangedAsync(dto.SourceId, false, ct);
+                await hostServices.DeviceEvents.DeviceAvailabilityChangedAsync(dto.SourceId, false, cancellationToken);
             }
             else if (dto.State.ValueKind == JsonValueKind.Object)
             {
-                await ProcessDeviceStateAsync(dto.SourceId, dto.State.GetRawText(), ct);
+                await ProcessDeviceStateAsync(dto.SourceId, dto.State.GetRawText(), cancellationToken);
             }
         }
         catch (Exception ex)
@@ -167,7 +167,7 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
         }
     }
 
-    public async Task IngestDeviceStateAsync(DeviceStateMessage message, CancellationToken ct = default)
+    public async Task IngestDeviceStateAsync(DeviceStateMessage message, CancellationToken cancellationToken = default)
     {
         Interlocked.Exchange(ref _lastIngestTicks, clock.GetUtcNow().UtcTicks);
         Interlocked.Increment(ref _ingestCount);
@@ -182,12 +182,12 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
 
             if (ReadOnline(message.Telemetry) == false)
             {
-                await hostServices.DeviceEvents.DeviceAvailabilityChangedAsync(message.ExternalId, false, ct);
+                await hostServices.DeviceEvents.DeviceAvailabilityChangedAsync(message.ExternalId, false, cancellationToken);
                 return;
             }
 
             var stateJson = JsonSerializer.Serialize(message.Telemetry, VirtualDevicesJson.Default.IDictionaryStringObject);
-            await ProcessDeviceStateAsync(message.ExternalId, stateJson, ct);
+            await ProcessDeviceStateAsync(message.ExternalId, stateJson, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -250,17 +250,17 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
         return new RedescribeResult.Described([VirtualDeviceMapper.Map(configuration)]);
     }
 
-    public async Task SendDeviceCommandAsync(string deviceSourceId, DeviceCommand command, CancellationToken ct)
+    public async Task SendDeviceCommandAsync(string deviceSourceId, DeviceCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         var sender = RequireCommandSender();
 
         var payloadJson = VirtualDevicesCommandTranslator.BuildSetCommandPayload(deviceSourceId, command);
         var cmd = new AdapterCommand("set", Guid.NewGuid(), PayloadJson: payloadJson);
-        await SendAdapterSetAsync(sender, cmd, ct);
+        await SendAdapterSetAsync(sender, cmd, cancellationToken);
     }
 
-    public Task SendDeviceCommandAsync(string deviceSourceId, string commandName, string payloadJson, CancellationToken ct)
+    public Task SendDeviceCommandAsync(string deviceSourceId, string commandName, string payloadJson, CancellationToken cancellationToken)
     {
         var sender = RequireCommandSender();
 
@@ -287,7 +287,7 @@ public sealed class VirtualDevicesPlugin : IInputPlugin, IAdapterTelemetryIngest
 
         var envelope = VirtualDevicesSessionContract.BuildSetEnvelope(deviceSourceId, patch);
         var cmd = new AdapterCommand("set", Guid.NewGuid(), PayloadJson: envelope);
-        return SendAdapterSetAsync(sender, cmd, ct);
+        return SendAdapterSetAsync(sender, cmd, cancellationToken);
     }
 
     private IWorkloadCommandSender RequireCommandSender() =>

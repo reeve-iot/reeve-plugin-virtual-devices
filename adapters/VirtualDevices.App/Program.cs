@@ -66,4 +66,9 @@ await app.RunAsync();
 static bool IsTruthy(string? value) =>
     bool.TryParse(value, out var parsed) ? parsed : value is "1";
 
-public partial class Program { }
+public partial class Program
+{
+    protected Program()
+    {
+    }
+}

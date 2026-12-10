@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 The plugin and the simulator image are released together under one version.
 
+## [1.2.2] - 2026-12-10
+
+### Changed
+
+- The plugin's command and ingest members name their cancellation token as the SDK interfaces do, and the simulator
+  image sets up its notices and data directory in one instruction. Behaviour does not change.
+
 ## [1.2.1] - 2026-12-10
 
 Built on Reeve SDK 1.4.0 and packed with `reeve-plugindev` 1.4.0. It needs a Reeve host with SDK 1.4.0 support.
