@@ -31,22 +31,7 @@ public sealed class VirtualDeviceFilePersistence
             var devices = JsonSerializer.Deserialize(stream, VirtualJsonContext.Default.IReadOnlyCollectionVirtualDeviceDto);
             if (devices is { Count: > 0 })
             {
-                var restored = 0;
-                foreach (var device in devices)
-                {
-                    try
-                    {
-                        restored += store.Import([device], replaceExisting: true).Count;
-                    }
-                    catch (InvalidOperationException ex)
-                    {
-                        if (logger.IsEnabled(LogLevel.Warning))
-                        {
-                            logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
-                        }
-                    }
-                }
-
+                var restored = Restore(store, devices);
                 if (logger.IsEnabled(LogLevel.Information))
                 {
                     logger.LogInformation("Restored {Count} virtual device(s) from {Path}.", restored, path);
@@ -57,6 +42,27 @@ public sealed class VirtualDeviceFilePersistence
         {
             logger.LogWarning(ex, "Failed to restore virtual devices from {Path}; starting without a snapshot.", path);
         }
+    }
+
+    private int Restore(VirtualDeviceStore store, IReadOnlyCollection<VirtualDeviceDto> devices)
+    {
+        var restored = 0;
+        foreach (var device in devices)
+        {
+            try
+            {
+                restored += store.Import([device], replaceExisting: true).Count;
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (logger.IsEnabled(LogLevel.Warning))
+                {
+                    logger.LogWarning("Skipped a virtual device in {Path}: {Reason}", path, ex.Message);
+                }
+            }
+        }
+
+        return restored;
     }
 
     public async Task SaveAsync(VirtualDeviceStore store, CancellationToken cancellationToken)

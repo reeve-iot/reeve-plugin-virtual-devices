@@ -279,7 +279,7 @@ public sealed class VirtualDeviceHeartbeatEnergyTests
 
         beat["bare"].GetRawText().Should().Be(JsonSerializer.Serialize(bare));
         sim.Store.TryGet("bare", out var stored).Should().BeTrue();
-        stored!.Metadata.Should().BeNull();
+        stored.Metadata.Should().BeNull();
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public sealed class VirtualDeviceHeartbeatEnergyTests
         await sim.BeatAsync();
 
         store.TryGet("tv", out var tv).Should().BeTrue();
-        tv!.Metadata!.Value.GetRawText().Should().Be("""["keep","me"]""");
+        tv.Metadata!.Value.GetRawText().Should().Be("""["keep","me"]""");
     }
 
     [Fact]
@@ -316,7 +316,7 @@ public sealed class VirtualDeviceHeartbeatEnergyTests
         await sim.BeatAsync();
 
         store.TryGet("tv", out var tv).Should().BeTrue();
-        tv!.Metadata!.Value.GetProperty("owner").GetString().Should().Be("demo");
+        tv.Metadata!.Value.GetProperty("owner").GetString().Should().Be("demo");
         var levels = tv.Metadata.Value.GetProperty(VirtualDeviceHeartbeatService.DriftLevelsMetadataKey);
         levels.GetProperty("power").GetProperty("level").GetDouble().Should().Be(1000);
         levels.GetProperty("power").GetProperty("written").GetDouble().Should().NotBe(0);

@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 The plugin and the simulator image are released together under one version.
 
+## [Unreleased]
+
+### Changed
+
+- The simulator's session worker, heartbeat and snapshot loader and the plugin's command translator are split into
+  smaller methods so that none exceeds the cognitive complexity limit of 15, which the CI now enforces. Behaviour
+  does not change.
+
 ## [1.2.2] - 2026-12-10
 
 ### Changed

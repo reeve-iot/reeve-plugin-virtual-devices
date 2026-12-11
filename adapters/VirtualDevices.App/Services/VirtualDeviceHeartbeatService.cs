@@ -134,12 +134,25 @@ public sealed class VirtualDeviceHeartbeatService(
         }
 
         var levels = PersistedLevels(device.Metadata);
-        var switchedOff = state.TryGetProperty(SwitchKey, out var switchState) &&
-            switchState.ValueKind == JsonValueKind.String &&
-            string.Equals(switchState.GetString(), "OFF", StringComparison.OrdinalIgnoreCase);
         var derivesCurrent = IsNumber(state, PowerKey) && IsNumber(state, VoltageKey);
         levels.Changed |= derivesCurrent && levels.Anchors.Remove(CurrentKey);
 
+        var next = Drift(state, levels, derivesCurrent);
+        HoldAtMainsFloor(next, levels, mainsFloor);
+        if (derivesCurrent)
+        {
+            DeriveCurrent(state, next);
+        }
+
+        meteredWatts = CountEnergy(state, next, elapsed);
+        return next.Count == 0 ? null : Rewritten(device, next, levels);
+    }
+
+    private Dictionary<string, double> Drift(JsonElement state, Levels levels, bool derivesCurrent)
+    {
+        var switchedOff = state.TryGetProperty(SwitchKey, out var switchState) &&
+            switchState.ValueKind == JsonValueKind.String &&
+            string.Equals(switchState.GetString(), "OFF", StringComparison.OrdinalIgnoreCase);
         var next = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var property in state.EnumerateObject())
         {
@@ -159,33 +172,43 @@ public sealed class VirtualDeviceHeartbeatService(
                     : Revert(levels, AnchorFor(levels, property.Name, value, relevel: true), value, rule);
         }
 
+        return next;
+    }
+
+    private static void HoldAtMainsFloor(Dictionary<string, double> next, Levels levels, double? mainsFloor)
+    {
         if (next.TryGetValue(PowerKey, out var watts) && mainsFloor is { } floor && watts < floor)
         {
-            watts = Hold(levels, levels.Anchors[PowerKey], Math.Round(floor, 1, MidpointRounding.AwayFromZero));
-            next[PowerKey] = watts;
+            next[PowerKey] = Hold(levels, levels.Anchors[PowerKey], Math.Round(floor, 1, MidpointRounding.AwayFromZero));
         }
+    }
 
-        if (derivesCurrent && IsNumber(state, CurrentKey) &&
-            next.TryGetValue(PowerKey, out watts) &&
+    private static void DeriveCurrent(JsonElement state, Dictionary<string, double> next)
+    {
+        if (IsNumber(state, CurrentKey) &&
+            next.TryGetValue(PowerKey, out var watts) &&
             next.TryGetValue(VoltageKey, out var volts) && volts > 0)
         {
             next[CurrentKey] = Math.Round(watts / volts, CurrentDecimals);
         }
+    }
 
-        if (next.TryGetValue(PowerKey, out watts) && IsNumber(state, EnergyKey))
+    private static double CountEnergy(JsonElement state, Dictionary<string, double> next, TimeSpan elapsed)
+    {
+        if (!next.TryGetValue(PowerKey, out var watts) || !IsNumber(state, EnergyKey))
         {
-            var counter = state.GetProperty(EnergyKey).GetDouble();
-            var kilowattHours = watts * elapsed.TotalHours / WattHoursPerKilowattHour;
-            next[EnergyKey] = Math.Max(counter, Math.Round(counter + kilowattHours, EnergyDecimals));
-            meteredWatts = watts;
+            return 0;
         }
 
-        if (next.Count == 0)
-        {
-            return null;
-        }
+        var counter = state.GetProperty(EnergyKey).GetDouble();
+        var kilowattHours = watts * elapsed.TotalHours / WattHoursPerKilowattHour;
+        next[EnergyKey] = Math.Max(counter, Math.Round(counter + kilowattHours, EnergyDecimals));
+        return watts;
+    }
 
-        var stateNode = JsonNode.Parse(state.GetRawText())!.AsObject();
+    private static VirtualDeviceDto Rewritten(VirtualDeviceDto device, Dictionary<string, double> next, Levels levels)
+    {
+        var stateNode = JsonNode.Parse(device.State.GetRawText())!.AsObject();
         foreach (var (key, value) in next)
         {
             stateNode[key] = value;
