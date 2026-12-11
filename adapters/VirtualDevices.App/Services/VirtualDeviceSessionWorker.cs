@@ -172,57 +172,67 @@ public sealed class VirtualDeviceSessionWorker : BackgroundService, IWorkloadSes
         {
             await foreach (var evt in reader.ReadAllAsync(ct))
             {
-                try
-                {
-                    switch (evt.Type)
-                    {
-                        case "device.created":
-                        case "device.updated":
-                            if (evt.Device is { } upserted)
-                            {
-                                client.PublishAsync(ToDiscovered(upserted), ct);
-                                client.PublishAsync(ToState(upserted), ct);
-                            }
-                            break;
-
-                        case "device.stateChanged":
-                            if (evt.SourceId is { } stateSourceId && evt.State is { } stateEl)
-                            {
-                                client.PublishAsync(StateFromPayload(stateSourceId, stateEl, evt.OccurredAtUtc), ct);
-                            }
-                            break;
-
-                        case "device.availabilityChanged":
-                            if (evt.SourceId is { } availSourceId && _store.TryGet(availSourceId, out var availDevice))
-                            {
-                                client.PublishAsync(ToState(availDevice), ct);
-                            }
-                            break;
-
-                        case "device.deleted":
-                            if (evt.SourceId is { } deletedId)
-                            {
-                                client.PublishAsync(new DiscoveredDeviceMessage(deletedId, Vendor: "VirtualDevices",
-                                    Metadata: new Dictionary<string, object> { [VirtualDeviceSessionContract.DeletedMetadataKey] = true }), ct);
-                            }
-                            break;
-                    }
-                }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    if (_logger.IsEnabled(LogLevel.Debug))
-                    {
-                        _logger.LogDebug(ex, "Error translating event {Type} for {SourceId}", evt.Type, evt.SourceId);
-                    }
-                }
+                TranslateEvent(client, evt, ct);
             }
         }
         catch (OperationCanceledException)
         {
+        }
+    }
+
+    private void TranslateEvent(WorkloadSessionClient client, VirtualDeviceEvent evt, CancellationToken ct)
+    {
+        try
+        {
+            Publish(client, evt, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug(ex, "Error translating event {Type} for {SourceId}", evt.Type, evt.SourceId);
+            }
+        }
+    }
+
+    private void Publish(WorkloadSessionClient client, VirtualDeviceEvent evt, CancellationToken ct)
+    {
+        switch (evt.Type)
+        {
+            case "device.created":
+            case "device.updated":
+                if (evt.Device is { } upserted)
+                {
+                    client.PublishAsync(ToDiscovered(upserted), ct);
+                    client.PublishAsync(ToState(upserted), ct);
+                }
+                break;
+
+            case "device.stateChanged":
+                if (evt.SourceId is { } stateSourceId && evt.State is { } stateEl)
+                {
+                    client.PublishAsync(StateFromPayload(stateSourceId, stateEl, evt.OccurredAtUtc), ct);
+                }
+                break;
+
+            case "device.availabilityChanged":
+                if (evt.SourceId is { } availSourceId && _store.TryGet(availSourceId, out var availDevice))
+                {
+                    client.PublishAsync(ToState(availDevice), ct);
+                }
+                break;
+
+            case "device.deleted":
+                if (evt.SourceId is { } deletedId)
+                {
+                    client.PublishAsync(new DiscoveredDeviceMessage(deletedId, Vendor: "VirtualDevices",
+                        Metadata: new Dictionary<string, object> { [VirtualDeviceSessionContract.DeletedMetadataKey] = true }), ct);
+                }
+                break;
         }
     }
 

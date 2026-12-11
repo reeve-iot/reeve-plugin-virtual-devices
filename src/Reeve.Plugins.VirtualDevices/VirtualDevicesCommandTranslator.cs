@@ -270,25 +270,30 @@ internal static class VirtualDevicesCommandTranslator
 
         foreach (var prefix in SettingPrefixes)
         {
-            if (reader.GetToggle($"{prefix}.backlight") is { } backlight)
-            {
-                wire[BacklightVendorKey] = OnOffWireMap.ToWire(backlight);
-            }
+            TranslateChannelSettings(reader, wire, prefix);
+        }
+    }
 
-            if (reader.GetTokenWire($"{prefix}.powerOnBehavior", PowerOnBehaviorWireMap) is { } powerOnBehavior)
-            {
-                wire[PowerOnBehaviorVendorKey] = powerOnBehavior;
-            }
+    private static void TranslateChannelSettings(DeviceCommandReader reader, Dictionary<string, object?> wire, string prefix)
+    {
+        if (reader.GetToggle($"{prefix}.backlight") is { } backlight)
+        {
+            wire[BacklightVendorKey] = OnOffWireMap.ToWire(backlight);
+        }
 
-            if (reader.GetTokenWire($"{prefix}.childLock", ChildLockWireMap) is { } childLock)
-            {
-                wire[ChildLockVendorKey] = childLock;
-            }
+        if (reader.GetTokenWire($"{prefix}.powerOnBehavior", PowerOnBehaviorWireMap) is { } powerOnBehavior)
+        {
+            wire[PowerOnBehaviorVendorKey] = powerOnBehavior;
+        }
 
-            if (reader.GetOpenEnumText($"{prefix}.indicatorMode") is { } indicatorMode)
-            {
-                wire[IndicatorModeVendorKey] = indicatorMode;
-            }
+        if (reader.GetTokenWire($"{prefix}.childLock", ChildLockWireMap) is { } childLock)
+        {
+            wire[ChildLockVendorKey] = childLock;
+        }
+
+        if (reader.GetOpenEnumText($"{prefix}.indicatorMode") is { } indicatorMode)
+        {
+            wire[IndicatorModeVendorKey] = indicatorMode;
         }
     }
 
@@ -370,6 +375,11 @@ internal static class VirtualDevicesCommandTranslator
             wire[SwingHorizontalModeVendorKey] = swingHorizontal;
         }
 
+        TranslateClimateSettings(reader, wire);
+    }
+
+    private static void TranslateClimateSettings(DeviceCommandReader reader, Dictionary<string, object?> wire)
+    {
         if (reader.GetTokenWire(ClimateChildLockKey, ChildLockWireMap) is { } childLock)
         {
             wire[ChildLockVendorKey] = childLock;

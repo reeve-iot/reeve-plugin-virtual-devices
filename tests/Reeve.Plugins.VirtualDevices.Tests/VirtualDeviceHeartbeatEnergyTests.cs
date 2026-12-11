@@ -269,6 +269,60 @@ public sealed class VirtualDeviceHeartbeatEnergyTests
         }
     }
 
+    [Fact]
+    public async Task A_drift_device_without_a_numeric_rule_key_is_republished_unchanged()
+    {
+        var bare = new { battery = 80, label = "x", nested = new { temperature = 20.0 } };
+        await using var sim = Simulation.Start(Meter("bare", "Sensor", bare, "drift"));
+
+        var beat = await sim.BeatAsync();
+
+        beat["bare"].GetRawText().Should().Be(JsonSerializer.Serialize(bare));
+        sim.Store.TryGet("bare", out var stored).Should().BeTrue();
+        stored.Metadata.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_drift_device_whose_state_is_not_an_object_is_republished_unchanged()
+    {
+        await using var sim = Simulation.Start(Meter("list", "Sensor", new[] { 1.0, 2.0 }, "drift"));
+
+        var beat = await sim.BeatAsync();
+
+        beat["list"].GetRawText().Should().Be("[1,2]");
+    }
+
+    [Fact]
+    public async Task A_device_with_metadata_that_is_not_an_object_drifts_without_storing_levels()
+    {
+        var store = new VirtualDeviceStore();
+        store.Create(Plug("tv", 1000, 1) with { Metadata = JsonSerializer.SerializeToElement(new[] { "keep", "me" }) });
+        await using var sim = Simulation.Start(store);
+
+        await sim.BeatAsync();
+        await sim.BeatAsync();
+
+        store.TryGet("tv", out var tv).Should().BeTrue();
+        tv.Metadata!.Value.GetRawText().Should().Be("""["keep","me"]""");
+    }
+
+    [Fact]
+    public async Task A_drift_device_keeps_its_other_metadata_when_it_stores_its_levels()
+    {
+        var store = new VirtualDeviceStore();
+        store.Create(Plug("tv", 1000, 1) with { Metadata = JsonSerializer.SerializeToElement(new { owner = "demo" }) });
+        await using var sim = Simulation.Start(store);
+
+        await sim.BeatAsync();
+
+        store.TryGet("tv", out var tv).Should().BeTrue();
+        tv.Metadata!.Value.GetProperty("owner").GetString().Should().Be("demo");
+        var levels = tv.Metadata.Value.GetProperty(VirtualDeviceHeartbeatService.DriftLevelsMetadataKey);
+        levels.GetProperty("power").GetProperty("level").GetDouble().Should().Be(1000);
+        levels.GetProperty("power").GetProperty("written").GetDouble().Should().NotBe(0);
+        levels.TryGetProperty("current", out _).Should().BeFalse("current is derived from power and voltage, so it has no level");
+    }
+
     private sealed class Simulation : IAsyncDisposable
     {
         private readonly VirtualDeviceEventBus bus = new();
