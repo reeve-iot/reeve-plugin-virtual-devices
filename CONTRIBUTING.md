@@ -52,6 +52,28 @@ Open pull requests against `main`. The CI workflow (`.github/workflows/ci.yml`) 
 and every push to `main` on `linux/amd64` and `linux/arm64` runners, builds the simulator image for both
 architectures and packs the plugin without a signature. Add a CHANGELOG entry for user-visible changes.
 
+### Which jobs run
+
+The first CI job, `changes`, uses `dorny/paths-filter` to tell which areas a change touches, and every other job waits for it
+and runs only when its area changed:
+
+| Output | Jobs | Paths that start it |
+|---|---|---|
+| `test` | Build and test on both architectures, with the SonarQube Cloud analysis and the OS package notices test | `src/`, `adapters/`, `tests/`, `tools/`, `.github/`, the .NET build files, `.editorconfig` |
+| `image` | Build the simulator image on both architectures and pack the plugin | `src/`, `adapters/`, `tools/`, the .NET build files, `LICENSE`, `.dockerignore`, `reeve-plugin.json` |
+
+The pack job consumes the images, so both share one output. A change that touches neither list, such as documentation,
+`CHANGELOG.md` or `renovate.json`, runs no job.
+
+A change to `ci.yml` runs every job. So does a run started by hand and every release: the Release workflow calls `ci.yml` on
+a tag, which the workflow treats as a full run, and its `ci` job grants the `changes` job the read permissions it needs. A push
+to `main` is compared with the last green run on `main`, so an area changed by a run that was replaced or failed is tested by
+the next one; with no usable green run every job runs. A job skipped by the filter reports success, so a skipped job
+satisfies a required check.
+
+A job that starts reading a new place, such as a new folder, a root file or a file of another job's area, needs that place in
+its list in `ci.yml`. When unsure, add the path: an extra run costs minutes, a missed one lets a break through.
+
 ### SonarQube Cloud
 
 The `CI` workflow also uploads a SonarQube Cloud analysis when the `SONAR_TOKEN` secret is present. The project uses the
