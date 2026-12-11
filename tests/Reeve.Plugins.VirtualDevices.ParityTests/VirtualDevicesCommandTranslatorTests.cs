@@ -694,4 +694,103 @@ public sealed class VirtualDevicesCommandTranslatorTests
 
         wire.Should().BeEmpty("a sensor has no commandable vendor key, so the wire patch is empty");
     }
+
+    [Fact]
+    public void Climate_command_with_every_capability_writes_every_vendor_key()
+    {
+        var command = new DeviceCommand(DeviceType.Climate, new[]
+        {
+            DeviceCommandValue.Enum("climate.mode", ClimateModeTokens.Heat),
+            DeviceCommandValue.Number("climate.targetTemperature", 21.5),
+            DeviceCommandValue.Number("climate.heatingSetpoint", 20.0),
+            DeviceCommandValue.Number("climate.coolingSetpoint", 24.0),
+            DeviceCommandValue.Enum("climate.preset", ClimatePresetTokens.Eco),
+            DeviceCommandValue.Number("climate.targetHumidity", 55.4),
+            DeviceCommandValue.Enum("climate.fanMode", ClimateFanModeTokens.Turbo),
+            DeviceCommandValue.Enum("climate.swingMode", ClimateSwingModeTokens.Top),
+            DeviceCommandValue.Enum("climate.swingHorizontalMode", ClimateSwingModeTokens.Mid),
+            DeviceCommandValue.Enum("climate.childLock", ChildLockTokens.Locked),
+            DeviceCommandValue.Enum("climate.awayMode", EnabledDisabledTokens.Enabled),
+            DeviceCommandValue.Enum("climate.autoLock", EnabledDisabledTokens.Disabled),
+            DeviceCommandValue.Enum("climate.windowDetection", EnabledDisabledTokens.Enabled),
+            DeviceCommandValue.Enum("climate.week", ScheduleWeekTokens.EveryDay),
+            DeviceCommandValue.Number("climate.localTemperatureCalibration", -1.5),
+            DeviceCommandValue.Number("climate.ecoTemperature", 17.0),
+            DeviceCommandValue.Number("climate.comfortTemperature", 22.0),
+            DeviceCommandValue.Number("climate.awayPresetTemperature", 12.0),
+            DeviceCommandValue.Number("climate.boostTime", 300.0),
+            DeviceCommandValue.Number("climate.awayPresetDays", 7.0),
+            DeviceCommandValue.Text("climate.workdaysSchedule", "06:00/20 18:00/22"),
+            DeviceCommandValue.Text("climate.holidaysSchedule", "08:00/21"),
+        });
+
+        var wire = VirtualDevicesCommandTranslator.Translate(command);
+
+        wire.Should().BeEquivalentTo(new Dictionary<string, object?>
+        {
+            ["mode"] = "heat",
+            ["target_temperature"] = 21.5,
+            ["occupied_heating_setpoint"] = 20.0,
+            ["occupied_cooling_setpoint"] = 24.0,
+            ["preset"] = "eco",
+            ["target_humidity"] = 55,
+            ["fan_mode"] = "turbo",
+            ["swing_mode"] = "top",
+            ["swing_horizontal_mode"] = "mid",
+            ["child_lock"] = "LOCK",
+            ["away_mode"] = "ON",
+            ["auto_lock"] = "OFF",
+            ["window_detection"] = "ON",
+            ["week"] = "every_day",
+            ["local_temperature_calibration"] = -1.5,
+            ["eco_temperature"] = 17.0,
+            ["comfort_temperature"] = 22.0,
+            ["away_preset_temperature"] = 12.0,
+            ["boost_time"] = 300.0,
+            ["away_preset_days"] = 7.0,
+            ["workdays_schedule"] = "06:00/20 18:00/22",
+            ["holidays_schedule"] = "08:00/21",
+        });
+    }
+
+    [Theory]
+    [InlineData(DeviceType.Switch, "switch")]
+    [InlineData(DeviceType.Outlet, "outlet")]
+    public void Channels_and_settings_command_writes_the_channel_states_and_the_setting_keys(DeviceType type, string prefix)
+    {
+        var command = new DeviceCommand(type, new[]
+        {
+            DeviceCommandValue.Toggle($"{prefix}.channels[0].isOn", true),
+            DeviceCommandValue.Toggle($"{prefix}.channels[2].isOn", false),
+            DeviceCommandValue.Toggle($"{prefix}.backlight", true),
+            DeviceCommandValue.Enum($"{prefix}.powerOnBehavior", PowerOnBehaviorTokens.Previous),
+            DeviceCommandValue.Enum($"{prefix}.childLock", ChildLockTokens.Unlocked),
+            DeviceCommandValue.OpenEnum($"{prefix}.indicatorMode", "relay"),
+        });
+
+        var wire = VirtualDevicesCommandTranslator.Translate(command);
+
+        wire.Should().BeEquivalentTo(new Dictionary<string, object?>
+        {
+            ["state"] = "ON",
+            ["state_l3"] = "OFF",
+            ["backlight"] = "ON",
+            ["power_on_behavior"] = "previous",
+            ["child_lock"] = "UNLOCK",
+            ["indicator_mode"] = "relay",
+        });
+    }
+
+    [Fact]
+    public void A_channel_toggle_alone_writes_only_its_channel_state()
+    {
+        var command = new DeviceCommand(DeviceType.Switch, new[]
+        {
+            DeviceCommandValue.Toggle("switch.channels[1].isOn", true),
+        });
+
+        var wire = VirtualDevicesCommandTranslator.Translate(command);
+
+        wire.Should().BeEquivalentTo(new Dictionary<string, object?> { ["state_l2"] = "ON" });
+    }
 }
