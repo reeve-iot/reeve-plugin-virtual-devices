@@ -9,8 +9,8 @@ The plugin and the simulator image are released together under one version.
 ### Changed
 
 - The simulator's session worker, heartbeat and snapshot loader and the plugin's command translator are split into
-  smaller methods so that none exceeds the cognitive complexity limit of 15, which the CI now enforces. Behaviour
-  does not change.
+  smaller methods so that none exceeds the cognitive complexity limit of 15, which SonarQube Cloud reports on the pull
+  request. Behaviour does not change.
 
 ## [1.2.2] - 2026-12-10
 
