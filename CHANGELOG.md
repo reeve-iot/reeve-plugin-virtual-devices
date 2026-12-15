@@ -8,6 +8,7 @@ The plugin and the simulator image are released together under one version.
 
 ### Changed
 
+- Built on Reeve SDK 1.9.0 and packed with `reeve-plugindev` 1.9.0. It needs a Reeve host with SDK 1.9.0 support.
 - The simulator's session worker, heartbeat and snapshot loader and the plugin's command translator are split into
   smaller methods so that none exceeds the cognitive complexity limit of 15, which SonarQube Cloud reports on the pull
   request. Behaviour does not change.
