@@ -6,6 +6,12 @@ The plugin and the simulator image are released together under one version.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-23
+
+### Changed
+
+- Built on Reeve SDK 1.14.1 and packed with `reeve-plugindev` 1.14.1. It needs a Reeve host with SDK 1.14.1 support.
+
 ## [1.4.0] - 2026-12-23
 
 ### Changed
