@@ -6,6 +6,17 @@ The plugin and the simulator image are released together under one version.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
+### Changed
+
+- Built on Reeve SDK 1.13.0 and packed with `reeve-plugindev` 1.13.0. It needs a Reeve host with SDK 1.13.0 support.
+
+### Fixed
+
+- The simulator reconnects sooner after the Reeve backend it was connected to is lost. It gives up a connection attempt
+  after 5 seconds, and drops a session on which Reeve sends nothing for 60 seconds.
+
 ## [1.3.0] - 2026-12-15
 
 Built on Reeve SDK 1.9.0 and packed with `reeve-plugindev` 1.9.0. It needs a Reeve host with SDK 1.9.0 support.
@@ -114,6 +125,7 @@ First release, built against the Reeve 1.0.0 SDK. It needs Reeve 1.0.0 or later.
 - A web UI and REST API for creating, changing and scripting devices of every canonical type, including cameras that
   serve a still image.
 
+[1.4.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.4.0
 [1.3.0]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.3.0
 [1.2.2]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.2.2
 [1.2.1]: https://github.com/reeve-iot/reeve-plugin-virtual-devices/releases/tag/v1.2.1
